@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "puntos": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email === 'coordinador@clubcamboriu.app'",
+        ".validate": "newData.hasChildren(['nombre','lat','lng','ts','vence'])"
+      }
+    }
+  }
+}
