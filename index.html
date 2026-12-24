@@ -258,6 +258,7 @@ const AVENIDAS = [
   {txt:"Av. Atlântica", osm:"Avenida Atlântica", c:"#38d3ff", b:[[-48.6354,-27.0063],[-48.6049,-26.9710]], nota:"Frente al mar, de punta a punta de la playa."},
   {txt:"Av. Brasil", osm:"Avenida Brasil", c:"#fbb816", b:[[-48.6373,-27.0049],[-48.6193,-26.9696]], nota:"Paralela al mar, la de los negocios y restaurantes."},
   {txt:"Av. Central", osm:"Avenida Central", c:"#ff5fa2", b:[[-48.6397,-26.9887],[-48.6335,-26.9872]], nota:"Cruza la ciudad: al norte las calles son impares, al sur pares."},
+  {txt:"El Calçadão", osm:"Calçadão da Central", c:"#ff7a1a", z:17, b:[[-48.6336,-26.9885],[-48.6315,-26.9877]], nota:"El corazón de la ciudad: la peatonal de Av. Central, entre Av. Brasil y la playa."},
   {txt:"3ª Avenida", osm:"3ª Avenida", c:"#9b8cff", b:[[-48.6397,-27.0029],[-48.6224,-26.9872]], nota:"Tercera paralela al mar."},
   {txt:"4ª Avenida", osm:"4ª Avenida", c:"#7dffb0", b:[[-48.6431,-27.0024],[-48.6301,-26.9906]], nota:"Cuarta paralela al mar."}
 ];
@@ -365,7 +366,7 @@ function marcarAvenida(av){
   if (!av) return;
   mapa.setPaintProperty("av-linea", "line-color", av.c); mapa.setPaintProperty("av-brillo", "line-color", av.c);
   // encuadra la avenida (límites fijos en AVENIDAS) con vista inclinada
-  encuadrar(TRAZOS[av.osm] || av.b, 16.3);
+  encuadrar(TRAZOS[av.osm] || av.b, av.z || 16.3);
   aviso(av.txt + ": " + av.nota, false, 4200);
 }
 AVENIDAS.forEach(av => {
@@ -485,6 +486,7 @@ $("bGuia").onclick = () => {
     <li><b>El mar siempre está al este.</b> Si ves el mar, sabés dónde estás.</li>
     <li><b>Paralelas al mar:</b> Av. Atlântica (la playa) → Av. Brasil → 3ª → 4ª Avenida.</li>
     <li><b>Av. Central</b> cruza la ciudad y la parte en dos: al <b>norte</b> las calles son <b>impares</b> (Rua 901, 1001…), al <b>sur</b> son <b>pares</b> (Rua 1500, 2000…).</li>
+    <li><b>El Calçadão</b> es la parte peatonal de Av. Central, entre Av. Brasil y Av. Atlântica. Es el centro del movimiento.</li>
     <li>Cuanto más grande el número de la calle, más lejos de Av. Central.</li>
     <li>Al sur está la <b>Barra Sul</b> y el Teleférico; al norte la <b>Rueda Gigante</b>.</li></ul>
     <button class="bb pri" type="button" id="mCerrar" style="width:100%">Entendido</button>`;
