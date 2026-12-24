@@ -632,10 +632,10 @@ async function leer(){
   try { const r = await fetch(urlDb("puntos"), {cache:"no-store"}); if (!r.ok) throw r; sinConexion = false; recibir(await r.json()); }
   catch(err) { sinConexion = true; pintarEncuentros(); }
 }
-function iniciarEncuentro(){
+async function iniciarEncuentro(){
   if (iniciado) return; iniciado = true;
   if (EN_VIVO){
-    leer(); setInterval(leer, 10000);
+    await leer(); setInterval(leer, 10000);
     try { const es = new EventSource(urlDb("puntos")); es.addEventListener("put", leer); es.addEventListener("patch", leer); } catch(e) {}
     document.addEventListener("visibilitychange", () => { if (!document.hidden) leer(); });
   } else {
