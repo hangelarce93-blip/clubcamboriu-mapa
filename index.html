@@ -46,9 +46,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #carr small{font:700 11px var(--fh);letter-spacing:.6px;text-transform:uppercase;color:var(--am)}
 #carr b{font:800 15px/1.3 var(--fh);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #carr span{font-size:12.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#demo{position:fixed;z-index:11;top:calc(var(--st) + 70px);left:50%;transform:translateX(-50%);font:800 11px var(--fh);letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:99px;background:linear-gradient(90deg,var(--or),var(--am));color:#1b1200;box-shadow:0 4px 18px rgba(227,25,44,.5);white-space:nowrap}
+#demo{position:fixed;z-index:11;top:calc(var(--st) + 84px);left:50%;transform:translateX(-50%);font:800 11px var(--fh);letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:99px;background:linear-gradient(90deg,var(--or),var(--am));color:#1b1200;box-shadow:0 4px 18px rgba(227,25,44,.5);white-space:nowrap}
 /* avenidas */
-#avs{position:fixed;z-index:10;right:10px;top:calc(var(--st) + 104px);display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+#avs{position:fixed;z-index:10;right:10px;top:calc(var(--st) + 114px);display:flex;flex-direction:column;gap:7px;align-items:flex-end}
 #avs .tit{font:700 10.5px var(--fh);letter-spacing:.8px;text-transform:uppercase;color:var(--tx2);text-shadow:0 1px 6px #000;padding-right:4px}
 .av{border:1px solid var(--line);border-radius:99px;padding:8px 13px;font:700 13px var(--fh);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;gap:8px;min-height:38px;transition:transform .15s,background .2s}
 .av i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .av[aria-pressed=true] i{background:#1a0a0c;box-shadow:none}
 .av:active{transform:scale(.95)}
 /* botones */
-#ctl{position:fixed;z-index:10;left:10px;top:calc(var(--st) + 104px);display:flex;flex-direction:column;gap:9px}
+#ctl{position:fixed;z-index:10;left:10px;top:calc(var(--st) + 114px);display:flex;flex-direction:column;gap:9px}
 .bt{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;padding:0}
 .bt svg{width:22px;height:22px}
 .bt.on{background:var(--g2);border-color:transparent}
@@ -103,6 +103,10 @@ body.con-punto #aviso{bottom:calc(var(--sb) + 172px)}
 .mk .pin svg{transform:rotate(45deg);width:19px;height:19px;color:#fff}
 .mk .nom{margin-top:6px;font:700 11.5px var(--fh);background:rgba(7,13,10,.78);padding:3px 8px;border-radius:8px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s}
 .cerca .mk .nom{opacity:1}
+.lejos .mk .pin{width:15px;height:15px;border-width:1.5px}
+.lejos .mk .pin>*,.lejos .mk .msello,.lejos .mk .nom{display:none}
+.lejos .mk.socio .pin{box-shadow:0 0 0 2px rgba(255,201,60,.5)}
+.lejos .pe .bola{width:42px;height:42px}
 .mk.socio .pin{box-shadow:0 0 0 5px rgba(251,184,22,.35),0 0 22px rgba(251,184,22,.7)}
 .mk .bn{position:absolute;top:-12px;left:26px;font:800 10px var(--fh);background:var(--am);color:#1b1200;padding:2px 6px;border-radius:7px;white-space:nowrap}
 @keyframes cae{from{opacity:0;transform:translateY(-30px) rotate(-45deg)}to{opacity:1;transform:rotate(-45deg)}}
@@ -181,6 +185,8 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
 .caja input,.caja select{width:100%;border-radius:12px;border:1px solid var(--line);background:#2a1315;color:var(--tx);font:16px var(--ft);padding:11px 12px}
 #bCoord{width:100%;margin-top:12px}
 #bCoord[hidden]{display:none}
+@media (max-width:360px){#hoja .pill,#hoja .tot{font-size:12px}#hoja .pill{padding:6px 9px}#demo{font-size:9px}}
+@media (max-height:430px){#hoja,#encuentro,#ruta,#elegir{max-width:calc(100% - 330px)}#avs,#ctl{top:calc(var(--st) + 88px);gap:4px}.av{min-height:34px;padding:5px 11px}.bt{width:42px;height:42px}#ficha{max-height:calc(100% - 16px);overflow-y:auto}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -249,10 +255,10 @@ const SALIDAS = [
   {nombre:"Beach Party", dia:6, hora:"16:00"}
 ];
 const AVENIDAS = [
-  {txt:"Av. Atlântica", osm:"Avenida Atlântica", c:"#38d3ff", b:[[-48.6348,-27.0057],[-48.6126,-26.9730]], nota:"Frente al mar, de punta a punta de la playa."},
-  {txt:"Av. Brasil", osm:"Avenida Brasil", c:"#fbb816", b:[[-48.6365,-27.0048],[-48.6193,-26.9740]], nota:"Paralela al mar, la de los negocios y restaurantes."},
+  {txt:"Av. Atlântica", osm:"Avenida Atlântica", c:"#38d3ff", b:[[-48.6354,-27.0063],[-48.6049,-26.9710]], nota:"Frente al mar, de punta a punta de la playa."},
+  {txt:"Av. Brasil", osm:"Avenida Brasil", c:"#fbb816", b:[[-48.6373,-27.0049],[-48.6193,-26.9696]], nota:"Paralela al mar, la de los negocios y restaurantes."},
   {txt:"Av. Central", osm:"Avenida Central", c:"#ff5fa2", b:[[-48.6397,-26.9887],[-48.6335,-26.9872]], nota:"Cruza la ciudad: al norte las calles son impares, al sur pares."},
-  {txt:"3ª Avenida", osm:"3ª Avenida", c:"#9b8cff", b:[[-48.6397,-27.0011],[-48.6299,-26.9873]], nota:"Tercera paralela al mar."},
+  {txt:"3ª Avenida", osm:"3ª Avenida", c:"#9b8cff", b:[[-48.6397,-27.0029],[-48.6224,-26.9872]], nota:"Tercera paralela al mar."},
   {txt:"4ª Avenida", osm:"4ª Avenida", c:"#7dffb0", b:[[-48.6431,-27.0024],[-48.6301,-26.9906]], nota:"Cuarta paralela al mar."}
 ];
 const SVG = {
@@ -290,15 +296,17 @@ function aviso(t, mal = false, ms = 3000){
 }
 
 /* ---------------- Mapa: satélite + edificios 3D ---------------- */
-const mapa = new maplibregl.Map({
-  container:"map", attributionControl:false, maxPitch:75,
+let mapa;
+try { mapa = new maplibregl.Map({
+  container:"map", attributionControl:false, maxPitch:75, minZoom:9,
   center:[-48.627, -26.992], zoom:11.6, pitch:0, bearing:0,
   style:{
     version:8, glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
     sources:{
       sat:{type:"raster", tileSize:256, maxzoom:19, tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         attribution:"Imágenes © Esri, Maxar, Earthstar Geographics"},
-      omt:{type:"vector", url:"https://tiles.openfreemap.org/planet", attribution:"© OpenMapTiles © OpenStreetMap"}
+      omt:{type:"vector", url:"https://tiles.openfreemap.org/planet", attribution:"© OpenMapTiles © OpenStreetMap"},
+      avs:{type:"geojson", data:new URL("avenidas.json", location.href).href, tolerance:0.1, attribution:"© OpenStreetMap, Overture Maps"}
     },
     layers:[
       {id:"fondo", type:"background", paint:{"background-color":"#0b1a22"}},
@@ -308,34 +316,56 @@ const mapa = new maplibregl.Map({
         paint:{"fill-extrusion-base":["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-height":["coalesce", ["get", "render_height"], 0],
           "fill-extrusion-color":["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 0], 0, "#d9d2c3", 40, "#e8dcc4", 120, "#f3e2bd", 200, "#ffe6a8"],
           "fill-extrusion-opacity":["interpolate", ["linear"], ["zoom"], 13.5, 0, 14.5, 0.78]}},
-      {id:"av-brillo", type:"line", source:"omt", "source-layer":"transportation_name", filter:["==", ["get", "name"], "__nada__"],
-        layout:{"line-cap":"round", "line-join":"round"}, paint:{"line-color":"#fff", "line-width":24, "line-blur":12, "line-opacity":0.9}},
-      {id:"av-linea", type:"line", source:"omt", "source-layer":"transportation_name", filter:["==", ["get", "name"], "__nada__"],
-        layout:{"line-cap":"round", "line-join":"round"}, paint:{"line-color":"#fff", "line-width":8}},
+      {id:"av-brillo", type:"line", source:"avs", filter:["==", ["get", "name"], "__nada__"],
+        layout:{"line-cap":"round", "line-join":"round"}, paint:{"line-color":"#fff", "line-width":["interpolate", ["linear"], ["zoom"], 10, 9, 14, 16, 17, 26], "line-blur":12, "line-opacity":0.9}},
+      {id:"av-linea", type:"line", source:"avs", filter:["==", ["get", "name"], "__nada__"],
+        layout:{"line-cap":"round", "line-join":"round"}, paint:{"line-color":"#fff", "line-width":["interpolate", ["linear"], ["zoom"], 10, 3, 14, 5.5, 17, 10]}},
       {id:"calles", type:"symbol", source:"omt", "source-layer":"transportation_name", minzoom:14.5,
         filter:["match", ["get", "class"], ["primary", "secondary", "tertiary", "trunk", "minor"], true, false],
         layout:{"symbol-placement":"line", "text-field":["get", "name"], "text-font":["Noto Sans Bold"], "text-size":["interpolate", ["linear"], ["zoom"], 14.5, 10.5, 17, 13], "text-max-angle":30},
         paint:{"text-color":"#ffffff", "text-halo-color":"rgba(0,0,0,.85)", "text-halo-width":1.6}}
     ]
   }
-});
+}); } catch(e) {
+  $("intro").classList.add("fuera"); $("archivo").textContent = "Este navegador no puede mostrar el mapa. Abrilo en Chrome o Safari actualizado."; $("archivo").style.display = "block"; throw e;
+}
 window.mapaCC = mapa;
 mapa.addControl(new maplibregl.AttributionControl({compact:true}), "bottom-right");
 mapa.once("idle", () => document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(e => e.classList.remove("maplibregl-compact-show")));
 mapa.touchZoomRotate.enableRotation(); mapa.dragRotate.enable();
 
+/* Encuadra una zona respetando 2D/3D. En pantallas chicas o acostadas achica los márgenes para que siempre entre. */
+let en3d = true;
+function encuadrar(pts, maxZoom){
+  if (!pts.length) return;
+  const m = pts.map(p => { const c = maplibregl.MercatorCoordinate.fromLngLat(p); return [c.x, c.y]; });
+  const w = innerWidth, h = innerHeight, pad = {top:Math.min(150, h*.3), bottom:Math.min(160, h*.28), left:Math.min(70, w*.15), right:Math.min(145, w*.34)};
+  const aw = w - pad.left - pad.right, ah = h - pad.top - pad.bottom;
+  let mejor = null;                               // en 3D prueba giros y elige el que muestra todo más grande
+  for (let g = en3d ? -90 : 0; g <= (en3d ? 90 : 0); g += 5){
+    const a = -g * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), X = m.map(([x, y]) => x*cs - y*sn), Y = m.map(([x, y]) => x*sn + y*cs);
+    const x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
+    const z = Math.log2(Math.min(aw / Math.max(x1 - x0, 1e-9), ah / Math.max(y1 - y0, 1e-9)) / 512);
+    if (!mejor || z > mejor.z + .02){ const cx = (x0 + x1)/2, cy = (y0 + y1)/2; mejor = {z, g, x:cx*cs + cy*sn, y:cy*cs - cx*sn}; }
+  }
+  const c = new maplibregl.MercatorCoordinate(mejor.x, mejor.y).toLngLat();
+  mapa.flyTo({center:c, zoom:Math.min(mejor.z - (en3d ? .25 : 0), maxZoom), bearing:mejor.g, pitch:en3d ? 45 : 0,
+    offset:[(pad.left - pad.right)/2, (pad.top - pad.bottom)/2], duration:1800, essential:true});
+}
 /* Avenida resaltada: brillo de color + línea + nombre grande */
 let avActiva = null;
+const TRAZOS = {};
+fetch("avenidas.json").then(r => r.json()).then(j => j.features.forEach(f => TRAZOS[f.properties.name] = f.geometry.coordinates.flat())).catch(() => {});
 function marcarAvenida(av){
   avActiva = av;
   document.querySelectorAll(".av").forEach(b => b.setAttribute("aria-pressed", b.dataset.osm === (av && av.osm)));
   const f = av ? ["==", ["get", "name"], av.osm] : ["==", ["get", "name"], "__nada__"];
+  if (!mapa.getLayer("av-linea")) return void mapa.once("styledata", () => marcarAvenida(avActiva));
   mapa.setFilter("av-linea", f); mapa.setFilter("av-brillo", f);
   if (!av) return;
   mapa.setPaintProperty("av-linea", "line-color", av.c); mapa.setPaintProperty("av-brillo", "line-color", av.c);
   // encuadra la avenida (límites fijos en AVENIDAS) con vista inclinada
-  const cam = mapa.cameraForBounds(av.b, {padding:{top:150, bottom:130, left:70, right:150}, bearing:mapa.getBearing(), pitch:50});
-  mapa.flyTo({...cam, zoom:Math.min(cam.zoom, 16.3), pitch:50, bearing:mapa.getBearing(), duration:1800, essential:true});
+  encuadrar(TRAZOS[av.osm] || av.b, 16.3);
   aviso(av.txt + ": " + av.nota, false, 4200);
 }
 AVENIDAS.forEach(av => {
@@ -406,6 +436,9 @@ $("lista").onclick = e => { const li = e.target.closest("li[data-i]"); if (li) {
 /* nombres de los lugares visibles al acercarse */
 const nombres = () => $("map").classList.toggle("cerca", mapa.getZoom() >= 15.8);
 mapa.on("zoomend", nombres);
+/* de lejos, los pines se achican para no tapar las avenidas */
+const lejos = () => $("map").classList.toggle("lejos", mapa.getZoom() < 14);
+mapa.on("zoom", lejos); lejos();
 
 /* ---------------- Ficha del lugar ---------------- */
 const comoLlegar = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`;
@@ -432,7 +465,7 @@ function abrirFicha(i){
   $("ficha").querySelector(".cerrar").onclick = cerrarFicha;
   $("fPie").onclick = () => { cerrarFicha(); irA(p); };
   if ($("fRes")) $("fRes").onclick = () => elegirCoordinador(p);
-  mapa.flyTo({center:[p.lng, p.lat], zoom:Math.max(mapa.getZoom(), 16.4), pitch:58, offset:[0, -120], duration:1400, essential:true});
+  mapa.flyTo({center:[p.lng, p.lat], zoom:Math.max(mapa.getZoom(), 16.4), pitch:en3d ? 58 : 0, offset:[0, -120], duration:1400, essential:true});
 }
 function cerrarFicha(){ $("ficha").classList.remove("ver"); }
 mapa.on("click", cerrarFicha);
@@ -487,7 +520,7 @@ $("carr").onclick = () => { const c = cart[ci]; if (c && c.i !== undefined) abri
 /* ---------------- Dónde estoy ---------------- */
 function ubicarme(){
   if (!navigator.geolocation) return aviso("Tu celular no comparte la ubicación.", true);
-  if (yo){ mapa.flyTo({center:[yo.lng, yo.lat], zoom:16.6, pitch:60, duration:1500}); aviso("Tu ubicación está marcada en el mapa."); }
+  if (yo){ mapa.flyTo({center:[yo.lng, yo.lat], zoom:16.6, pitch:en3d ? 60 : 0, duration:1500}); aviso("Tu ubicación está marcada en el mapa."); }
   if (seguir !== null) return;
   aviso("Buscando dónde estás…", false, 6000);
   let primera = true;
@@ -498,22 +531,23 @@ function ubicarme(){
     if (primera){
       primera = false; $("bYo").classList.add("on");
       if (dist(yo, {lat:CENTRO[1], lng:CENTRO[0]}) > 20000) aviso("Parece que no estás en Balneário. Igual podés ver los lugares.", true, 4500);
-      else { if (!destino) mapa.flyTo({center:[yo.lng, yo.lat], zoom:16.6, pitch:60, duration:1800}); aviso("Tu ubicación fue marcada en el mapa."); }
+      else { if (!destino) mapa.flyTo({center:[yo.lng, yo.lat], zoom:16.6, pitch:en3d ? 60 : 0, duration:1800}); aviso("Tu ubicación fue marcada en el mapa."); }
     }
     pintar(); if (destino) seguirRuta();
   }, err => {
-    seguir = null;
+    if (yo && err.code !== 1) return;            // corte momentáneo: sigue con la última posición
+    navigator.geolocation.clearWatch(seguir); seguir = null;
     aviso(err.code === 1 ? "Permití la ubicación en tu celular para verte en el mapa." : "No pudimos ubicarte. Probá de nuevo.", true, 4500);
   }, {enableHighAccuracy:true, maximumAge:5000, timeout:20000});
 }
 $("bYo").onclick = ubicarme;
 $("bTodo").onclick = () => {
-  const b = new maplibregl.LngLatBounds(); PUNTOS.filter(p => activos.has(p.tipo)).forEach(p => b.extend([p.lng, p.lat])); if (yo) b.extend([yo.lng, yo.lat]);
-  if (b.isEmpty()) return; mapa.fitBounds(b, {padding:{top:150, bottom:120, left:80, right:160}, pitch:50, bearing:mapa.getBearing(), duration:1600, maxZoom:16});
+  const pts = PUNTOS.filter(p => activos.has(p.tipo)).map(p => [p.lng, p.lat]); if (yo && dist(yo, {lat:CENTRO[1], lng:CENTRO[0]}) < 20000) pts.push([yo.lng, yo.lat]);
+  if (!pts.length) return; encuadrar(pts, 16);
   aviso("Todos los lugares en el mapa.");
 };
-$("b3d").onclick = () => { const en3d = mapa.getPitch() > 10; mapa.easeTo({pitch:en3d ? 0 : 62, bearing:en3d ? 0 : -70, duration:1200});
-  $("b3d").classList.toggle("on", !en3d); $("b3d").innerHTML = en3d ? "<b>2D</b>" : "<b>3D</b>"; };
+$("b3d").onclick = () => { en3d = !en3d; mapa.easeTo({pitch:en3d ? 62 : 0, bearing:en3d ? -70 : 0, duration:1200, essential:true});
+  $("b3d").classList.toggle("on", en3d); $("b3d").innerHTML = en3d ? "<b>3D</b>" : "<b>2D</b>"; };
 
 /* ---------------- Ruta a pie ---------------- */
 let destino = null, rutaPts = null, ultimaRuta = 0;
@@ -539,8 +573,7 @@ async function trazar(){
 async function irA(p){
   destino = p; $("rDest").textContent = "Hacia " + p.nombre; $("ruta").hidden = false; $("ruta").classList.remove("llego");
   if (!yo){ $("rDist").textContent = "Buscando dónde estás…"; $("rHint").textContent = ""; ubicarme(); return; }
-  const coords = await trazar(); const b = new maplibregl.LngLatBounds(); coords.forEach(c => b.extend(c));
-  mapa.fitBounds(b, {padding:{top:160, bottom:200, left:70, right:160}, pitch:50, bearing:mapa.getBearing(), duration:1500, maxZoom:17});
+  const coords = await trazar(); encuadrar(coords, 17);
   seguirRuta();
 }
 function seguirRuta(){
@@ -559,16 +592,19 @@ const datos = Promise.all([
   fetch("lugares.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : []).catch(() => []),
   fetch("coordinadores.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : []).catch(() => [])
 ]);
-mapa.on("load", async () => {
+let arranco = false;
+async function arrancar(){
+  if (arranco) return; arranco = true;
   const [lugares, coords] = await datos;
   COORDS = Array.isArray(coords) ? coords : [];
   cargar(Array.isArray(lugares) ? lugares : []);
   setTimeout(() => {
     $("intro").classList.add("fuera");
     mapa.flyTo({...VISTA, duration:5200, curve:1.3, essential:true});
-    mapa.once("moveend", () => { nombres(); iniciarEncuentro(); });
+    mapa.once("moveend", () => { nombres(); iniciarEncuentro(); }); setTimeout(iniciarEncuentro, 8000);
   }, 900);
-});
+}
+mapa.on("load", arrancar); setTimeout(arrancar, 6000);   // si los servidores del mapa tardan, igual arranca
 setTimeout(() => $("intro").classList.add("fuera"), 9000);   // por si el mapa tarda
 mapa.on("error", e => console.warn(e && e.error));
 
@@ -578,7 +614,8 @@ const EN_VIVO = !!(FB.databaseURL && FB.apiKey && FB.email);
 const urlDb = ruta => FB.databaseURL.replace(/\/$/, "") + "/" + ruta + ".json";
 let encuentros = {}, marcas = {}, vistos = {}, sinConexion = false, iniciado = false;
 const slug = n => n.normalize("NFD").replace(/[^a-zA-Z0-9]/g, "").toLowerCase().slice(0, 30) || "coord";
-const valido = e => e && typeof e.nombre === "string" && isFinite(e.lat) && isFinite(e.lng) && +e.vence > Date.now();
+const num = Number.isFinite, textoError = e => e instanceof TypeError ? "Sin internet: no se guardó. Probá de nuevo." : e.message;
+const valido = e => !!e && typeof e.nombre === "string" && num(e.lat) && num(e.lng) && Math.abs(e.lat) <= 90 && Math.abs(e.lng) <= 180 && num(e.ts) && num(e.vence) && e.vence > Date.now();
 const hace = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? "recién" : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m/60)} h`; };
 const hhmm = ts => new Date(ts).toLocaleTimeString("es-AR", {hour:"2-digit", minute:"2-digit", hour12:false});
 
@@ -615,10 +652,10 @@ function pintarEncuentros(){
   caja.querySelector(".tx").onclick = () => volarA(e);
   caja.querySelector("button").onclick = () => { caja.hidden = true; irA({nombre:"encuentro con " + e.nombre, lat:e.lat, lng:e.lng}); };
 }
-function volarA(e){ if (e) mapa.flyTo({center:[e.lng, e.lat], zoom:17, pitch:55, duration:1600, essential:true}); }
+function volarA(e){ if (e) mapa.flyTo({center:[e.lng, e.lat], zoom:17, pitch:en3d ? 55 : 0, duration:1600, essential:true}); }
 
 function recibir(datos){
-  encuentros = datos || {};
+  encuentros = datos && typeof datos === "object" ? datos : {};
   const nuevos = Object.entries(encuentros).filter(([k, e]) => valido(e) && vistos[k] !== e.ts);
   nuevos.forEach(([k, e]) => vistos[k] = e.ts);
   pintarEncuentros();
@@ -693,17 +730,22 @@ function panelCoord(){
   $("cFijo").onchange = () => { const p = PUNTOS[$("cFijo").value]; if (p && tomar()) publicar(p.lat, p.lng); else $("cFijo").value = ""; };
   if ($("cQuitar")) $("cQuitar").onclick = async () => {
     if (!tomar()) return;
-    try { await escribir(slug(borrador.nombre), null, borrador.clave); cerrarModal(); aviso("Punto quitado."); } catch(err) { aviso(err.message, true); }
+    try { await escribir(slug(borrador.nombre), null, borrador.clave); cerrarModal(); aviso("Punto quitado."); } catch(err) { aviso(textoError(err), true, 4500); }
   };
 }
 let eligiendo = false;
 function elegirEnMapa(si){ eligiendo = si; $("elegir").hidden = !si; document.body.classList.toggle("eligiendo", si); }
 $("eCancel").onclick = () => { elegirEnMapa(false); panelCoord(); };
 mapa.on("click", e => { if (eligiendo){ elegirEnMapa(false); publicar(e.lngLat.lat, e.lngLat.lng); } });
+let publicando = false;
 async function publicar(lat, lng){
+  if (publicando) return; publicando = true;
+  try { await publicarPunto(lat, lng); } finally { publicando = false; }
+}
+async function publicarPunto(lat, lng){
   const ts = Date.now(), e = {nombre:borrador.nombre, nota:borrador.nota, lat, lng, ts, vence:ts + borrador.horas * 3600000};
   try { await escribir(slug(e.nombre), e, borrador.clave); }
-  catch(err) { aviso(err.message || "No se pudo guardar.", true, 4500); return panelCoord(); }
+  catch(err) { aviso(textoError(err), true, 4500); return panelCoord(); }
   cerrarModal(); volarA(e);
   if (EN_VIVO) return aviso("Listo: el grupo ya lo ve.");
   $("mCaja").innerHTML = `<h3>Punto marcado</h3><p>Mandá el link al grupo para que lo vean en su celular.</p>
