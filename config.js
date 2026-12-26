@@ -1,5 +1,2 @@
-/* Punto de encuentro EN VIVO: completar con los datos de Firebase (ver LEEME.md).
-   Vacío = modo demostración (el punto se comparte con un link por WhatsApp). */
-window.CONFIG = {
-  firebase: { databaseURL: "", apiKey: "", email: "" }
-};
+/* Única conexión del mapa: el ID de la planilla de Google. Todo lo demás se cambia en la planilla. */
+window.CONFIG = { planilla: "17Hp-bz3O7dcwHQM5Huu56IZsSxCaHf9vVAIvOE6-RkE" };

@@ -47,9 +47,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #carr b{font:800 15px/1.3 var(--fh);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #carr span{font-size:12.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #demo{position:fixed;z-index:11;top:calc(var(--st) + 84px);left:50%;transform:translateX(-50%);font:800 11px var(--fh);letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:99px;background:linear-gradient(90deg,var(--or),var(--am));color:#1b1200;box-shadow:0 4px 18px rgba(227,25,44,.5);white-space:nowrap}
+#demo:empty{display:none}
 /* avenidas */
 #avs{position:fixed;z-index:10;right:10px;top:calc(var(--st) + 114px);display:flex;flex-direction:column;gap:7px;align-items:flex-end}
 #avs .tit{font:700 10.5px var(--fh);letter-spacing:.8px;text-transform:uppercase;color:var(--tx2);text-shadow:0 1px 6px #000;padding-right:4px}
+.emo{background:#fff;border-radius:50%;display:grid;place-items:center;width:100%;height:100%;font-size:17px;line-height:1}
+#lista .emo{font-size:20px}#ficha .emo{font-size:25px}.chip .emo{font-size:15px}
+.ico{padding:3px}
 .av{border:1px solid var(--line);border-radius:99px;padding:8px 13px;font:700 13px var(--fh);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;gap:8px;min-height:38px;transition:transform .15s,background .2s}
 .av i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 .av[aria-pressed=true]{background:var(--c);color:#1a0a0c;border-color:transparent}
@@ -100,7 +104,7 @@ body.con-punto #aviso{bottom:calc(var(--sb) + 172px)}
 .mk{display:flex;flex-direction:column;align-items:center;cursor:pointer;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
 .mk .pin{width:38px;height:38px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--c);display:grid;place-items:center;border:2.5px solid #fff}
 .mk .pin .pfoto{transform:rotate(45deg);width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
-.mk .pin svg{transform:rotate(45deg);width:19px;height:19px;color:#fff}
+.mk .pin .emo{transform:rotate(45deg);width:27px;height:27px;font-size:16px}
 .mk .nom{margin-top:6px;font:700 11.5px var(--fh);background:rgba(7,13,10,.78);padding:3px 8px;border-radius:8px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s}
 .cerca .mk .nom{opacity:1}
 .lejos .mk .pin{width:15px;height:15px;border-width:1.5px}
@@ -195,9 +199,9 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
 
 <div id="intro"><div class="in">
   <img src="img/logo.png" alt="Club Camboriú">
-  <h1>Tu mapa en Balneário</h1>
-  <p class="lema">Tu amor de Verano</p>
-  <p>Fiestas · Beneficios con tu pulsera · Punto de encuentro</p>
+  <h1 id="iTit">Tu mapa en Balneário</h1>
+  <p class="lema" id="iLema">Tu amor de Verano</p>
+  <p id="iSub">Fiestas · Beneficios con tu pulsera · Punto de encuentro</p>
   <div class="barra"><i></i></div>
 </div></div>
 
@@ -205,7 +209,7 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
   <img class="logo" src="img/logo.png" alt="Club Camboriú">
   <div id="carr" role="button" tabindex="0" aria-live="polite"></div>
 </header>
-<div id="demo">Propuesta · datos de ejemplo</div>
+<div id="demo"></div>
 
 <div id="ctl">
   <button class="bt vidrio" id="bYo" type="button" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
@@ -228,7 +232,7 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
     <h4 id="tLista">Lugares</h4>
     <ul id="lista"></ul>
     <button class="bb sec" type="button" id="bCoord" hidden>🚩 Soy coordinador: marcar punto de encuentro</button>
-    <div id="pie"><img src="img/logo.png" alt=""><span>Mostrá tu pulsera <b>Club Camboriú</b> en los lugares asociados</span></div>
+    <div id="pie"><img src="img/logo.png" alt=""><span>Mostrá tu pulsera <b>Club Camboriú</b> en los lugares asociados<br><a id="ig" target="_blank" rel="noopener" style="color:var(--am)"></a></span></div>
   </div>
 </section>
 
@@ -246,14 +250,11 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
 
 <script src="lib/maplibre-gl.js"></script>
 <script src="config.js"></script>
+<script src="datos.js"></script>
 <script>
 {
-/* AGENDA: días y horas de EJEMPLO (0 domingo … 6 sábado). Cambiar por la agenda real. */
-const SALIDAS = [
-  {nombre:"Fiesta del Barco", dia:3, hora:"15:00"},
-  {nombre:"Fiesta de espuma", dia:5, hora:"23:00"},
-  {nombre:"Beach Party", dia:6, hora:"16:00"}
-];
+/* Todo esto se cambia en la planilla (hojas Agenda, Categorias, Coordinadores y Ajustes). Acá quedan valores de respaldo. */
+let AGENDA = [], AJ = {};
 const AVENIDAS = [
   {txt:"Av. Atlântica", osm:"Avenida Atlântica", c:"#38d3ff", b:[[-48.6354,-27.0063],[-48.6049,-26.9710]], nota:"Frente al mar, de punta a punta de la playa."},
   {txt:"Av. Brasil", osm:"Avenida Brasil", c:"#fbb816", b:[[-48.6373,-27.0049],[-48.6193,-26.9696]], nota:"Paralela al mar, la de los negocios y restaurantes."},
@@ -262,34 +263,19 @@ const AVENIDAS = [
   {txt:"3ª Avenida", osm:"3ª Avenida", c:"#9b8cff", b:[[-48.6397,-27.0029],[-48.6224,-26.9872]], nota:"Tercera paralela al mar."},
   {txt:"4ª Avenida", osm:"4ª Avenida", c:"#7dffb0", b:[[-48.6431,-27.0024],[-48.6301,-26.9906]], nota:"Cuarta paralela al mar."}
 ];
-const SVG = {
-  fiesta:'<path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/>',
-  buffet:'<path d="M7 2v8a2 2 0 0 0 2 2v10M11 2v8M7 6h4M17 2c-2 2-2 6 0 8v12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
-  comida:'<path d="M5 19L19 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="7" r="2.6" fill="currentColor"/><circle cx="17" cy="17" r="2.6" fill="currentColor"/>',
-  bar:'<path d="M5 4h14l-7 8zM12 12v7M8 20h8" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-  servicio:'<circle cx="6.5" cy="17.5" r="2.8" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="17.5" cy="17.5" r="2.8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.5 15.5L18 4M15.5 15.5L6 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  gratis:'<path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-  atractivo:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="currentColor"/>',
-  compras:'<path d="M5 8h14l-1.2 12H6.2z" fill="currentColor"/><path d="M9 10V7a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
-  experiencia:'<path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/>',
-  util:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
-};
-const TIPOS = {
-  fiesta:{txt:"Fiestas", c:"#d6167f"},
-  comida:{txt:"Comida", c:"#e2560f"}, bar:{txt:"Bares", c:"#c4121f"},
-  servicio:{txt:"Servicios", c:"#2b8fd6"}, atractivo:{txt:"Atractivos", c:"#e89a13"},
-  compras:{txt:"Compras", c:"#8e3fa8"}
+let TIPOS = {
+  fiesta:{txt:"Fiestas", c:"#d6167f", i:"🎉"}, comida:{txt:"Comida", c:"#e2560f", i:"🍔"}, bar:{txt:"Bares", c:"#c4121f", i:"🍹"},
+  servicio:{txt:"Servicios", c:"#2b8fd6", i:"💈"}, atractivo:{txt:"Atractivos", c:"#e89a13", i:"⭐"}, compras:{txt:"Compras", c:"#8e3fa8", i:"🛍️"}
 };
 const CENTRO = [-48.6330, -26.9895];               // [lng, lat]
 const VISTA = {center:CENTRO, zoom:15.7, pitch:62, bearing:-70};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fotoOk = f => typeof f === "string" && /^(data:image\/(jpeg|png|webp);base64,|fotos\/)[\w+\/=.-]+$/.test(f);
+const fotoOk = Datos.fotoOk;
 const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem("cc-" + k); localStorage.setItem("cc-" + k, v); } catch(e) { return null; } };
-const icoSvg = t => `<svg viewBox="0 0 24 24">${SVG[t]}</svg>`;
-const ico = t => `<span class="ico" style="--c:${TIPOS[t].c}">${icoSvg(t)}</span>`;
+const emo = (t, i) => `<span class="emo">${esc(i || TIPOS[t].i)}</span>`;
+const ico = (t, i) => `<span class="ico" style="--c:${TIPOS[t].c}">${emo(t, i)}</span>`;
 if (location.protocol === "file:") $("archivo").style.display = "block";
-$("demo").style.display = "block";
 
 function aviso(t, mal = false, ms = 3000){
   const a = $("aviso"); a.textContent = (mal ? "⚠️ " : "✓ ") + t; a.classList.toggle("mal", mal); a.classList.add("ver");
@@ -378,7 +364,7 @@ AVENIDAS.forEach(av => {
 
 /* ---------------- Lugares ---------------- */
 let PUNTOS = [], yo = null, yoMarca = null, seguir = null;
-const activos = new Set(Object.keys(TIPOS));
+const apagados = new Set(), activos = {has:t => !apagados.has(t), delete:t => apagados.add(t), add:t => apagados.delete(t)};
 function dist(a, b){
   const R = 6371000, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
   const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng/2)**2;
@@ -388,18 +374,19 @@ const fmt = m => m < 1000 ? `${Math.round(m/10)*10} m` : `${(m/1000).toFixed(1).
 const aPie = m => `${Math.max(1, Math.round(m/75))} min`;
 
 /* Local asociado: da beneficio con la pulsera */
-const esSocio = p => p.asociado === true || ["fiesta","comida","bar","servicio"].includes(p.tipo);
+const esSocio = p => !!p.pulsera;
 const SELLO = `<svg class="sello" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#fff"/><circle cx="60" cy="60" r="50" fill="#e2560f"/>
 <path d="M12 76c24-12 72 14 96-2a50 50 0 0 1-96 2z" fill="#c4121f"/>
 <text x="60" y="58" text-anchor="middle" font-family="Shrikhand,serif" font-size="30" fill="#fff">CLUB</text>
 <text x="60" y="77" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="12" fill="#fff">CAMBORIÚ</text>
 <text x="60" y="98" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="10" fill="#ffc93c">PULSERA</text></svg>`;
 function cargar(lista){
-  PUNTOS = lista.filter(p => p && TIPOS[p.tipo] && isFinite(p.lat) && isFinite(p.lng));
+  PUNTOS.forEach(p => p.marca.remove());
+  PUNTOS = lista.filter(p => p && p.nombre && p.visible && isFinite(p.lat) && isFinite(p.lng)).map(p => ({...p, tipo:TIPOS[p.tipo] ? p.tipo : "otros", visible:undefined}));
   PUNTOS.forEach((p, i) => {
     const el = document.createElement("div"); const socio = esSocio(p);
     el.className = "mk" + (socio ? " socio" : ""); el.style.setProperty("--c", TIPOS[p.tipo].c);
-    el.innerHTML = `<div class="pin">${fotoOk(p.foto) && socio ? `<img class="pfoto" src="${p.foto}" alt="">` : icoSvg(p.tipo)}</div>${socio ? `<span class="msello">${SELLO}</span>` : ""}<span class="nom">${esc(p.nombre)}</span>`;
+    el.innerHTML = `<div class="pin">${emo(p.tipo, p.icono)}</div>${socio ? `<span class="msello">${SELLO}</span>` : ""}<span class="nom">${esc(p.nombre)}</span>`;
     el.onclick = e => { e.stopPropagation(); abrirFicha(i); };
     p.marca = new maplibregl.Marker({element:el, anchor:"bottom"}).setLngLat([+p.lng, +p.lat]);
   });
@@ -407,7 +394,7 @@ function cargar(lista){
 }
 function chips(){
   $("chips").innerHTML = Object.entries(TIPOS).filter(([k]) => PUNTOS.some(p => p.tipo === k)).map(([k, t]) =>
-    `<button class="chip" type="button" data-t="${k}" aria-pressed="${activos.has(k)}">${ico(k)}${t.txt}</button>`).join("");
+    `<button class="chip" type="button" data-t="${k}" aria-pressed="${activos.has(k)}">${ico(k)}${esc(t.txt)}</button>`).join("");
 }
 function pintar(){
   const vis = PUNTOS.filter(p => activos.has(p.tipo));
@@ -417,7 +404,7 @@ function pintar(){
   $("pCant").textContent = `(${vis.length})`;
   $("tLista").textContent = yo ? "Del más cerca al más lejos" : "Lugares";
   $("lista").innerHTML = vis.map(p => `<li data-i="${PUNTOS.indexOf(p)}">
-    ${fotoOk(p.foto) ? `<img class="foto" src="${p.foto}" alt="">` : ico(p.tipo)}
+    ${fotoOk(p.foto) ? `<img class="foto" src="${p.foto}" alt="" loading="lazy">` : ico(p.tipo, p.icono)}
     <div style="min-width:0"><b>${esSocio(p) ? '<span class="lsello">' + SELLO + "</span>" : ""}${esc(p.nombre)}${p.demo ? '<span class="tag">EJEMPLO</span>' : ""}</b>${p.recomienda ? `<small class="rec">${esc(p.recomienda)}</small>` : ""}${p.beneficio ? `<span class="ben">🎁 ${esc(p.beneficio)}</span>` : ""}</div>
     ${yo ? `<span class="dist">${fmt(p.d)}<br>${aPie(p.d)}</span>` : ""}</li>`).join("") || `<li><small>No hay lugares con estos filtros.</small></li>`;
   if (yo){
@@ -451,10 +438,10 @@ function abrirFicha(i){
   $("ficha").style.setProperty("--c", TIPOS[p.tipo].c);
   $("ficha").innerHTML = `<div class="fimg ${foto ? "" : "sin"}" ${foto ? `style="background-image:url('${p.foto}')"` : ""}>
       <button class="cerrar" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" stroke="#fff" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="fc">${ico(p.tipo)}
+    <div class="fc">${ico(p.tipo, p.icono)}
       <h3>${esc(p.nombre)}${p.demo ? '<span class="tag">EJEMPLO</span>' : ""}</h3>
       <div class="cat">${esc(TIPOS[p.tipo].txt)}${yo ? " · " + fmt(dist(yo, p)) + " · " + aPie(dist(yo, p)) + " a pie" : ""}</div>
-      ${esSocio(p) ? `<div class="fsello">${SELLO}<div><b>Con tu pulsera Club Camboriú</b><span>Mostrala en la entrada.</span></div></div>` : ""}
+      ${esSocio(p) ? `<div class="fsello">${SELLO}<div><b>Con tu pulsera Club Camboriú</b><span>${esc(AJ.texto_pulsera ?? "Mostrala en la entrada.")}</span></div></div>` : ""}
       ${p.recomienda ? `<p class="frec">“${esc(p.recomienda)}”</p>` : ""}
       ${p.beneficio ? `<div class="ben">🎁 ${esc(p.beneficio)}</div>` : ""}
       ${p.horario ? `<p>🕒 ${esc(p.horario)}</p>` : ""}${p.info ? `<p>📍 ${esc(p.info)}</p>` : ""}
@@ -473,9 +460,17 @@ mapa.on("click", cerrarFicha);
 
 /* ---------------- Entradas: escribir al coordinador ---------------- */
 let COORDS = [];
+function escribirA(p, c){
+  const tel = String((c || {}).whatsapp || AJ.whatsapp || "").replace(/\D/g, "");
+  window.open(`https://wa.me/${tel}?text=${encodeURIComponent(`¡Hola${c ? " " + c.nombre : ""}! Quiero mi entrada para: ${p.nombre}`)}`, "_blank", "noopener");
+}
 function elegirCoordinador(p){
-  const txt = `¡Hola! Quiero mi entrada para: ${p.nombre}`, tel = String((COORDS[0] || {}).whatsapp || "").replace(/\D/g, "");
-  window.open(`https://wa.me/${tel}?text=${encodeURIComponent(txt)}`, "_blank", "noopener");
+  if (COORDS.length < 2) return escribirA(p, COORDS[0]);
+  $("mCaja").innerHTML = `<h3>¿A quién le escribís?</h3><p>Elegí a tu coordinador para <b>${esc(p.nombre)}</b>.</p>` +
+    COORDS.map((c, i) => `<button class="coord" type="button" data-i="${i}"><span class="av2">${esc(c.nombre.charAt(0).toUpperCase())}</span><b>${esc(c.nombre)}</b></button>`).join("") +
+    `<button class="bb sec ancho" type="button" id="mCerrar">Cancelar</button>`;
+  $("modal").classList.add("ver"); $("mCerrar").onclick = cerrarModal;
+  $("mCaja").querySelectorAll(".coord").forEach(b => b.onclick = () => { cerrarModal(); escribirA(p, COORDS[+b.dataset.i]); });
 }
 function cerrarModal(){ $("modal").classList.remove("ver"); }
 $("modal").onclick = e => { if (e.target === $("modal")) cerrarModal(); };
@@ -496,7 +491,7 @@ $("bGuia").onclick = () => {
 /* ---------------- Cartel que rota ---------------- */
 function proximaSalida(){
   const ahora = new Date(); let mejor = null;
-  SALIDAS.forEach(s => { for (let d = 0; d < 8; d++){
+  AGENDA.forEach(s => { for (let d = 0; d < 8; d++){
     const f = new Date(ahora); f.setDate(f.getDate() + d); const [h, m] = s.hora.split(":"); f.setHours(+h, +m, 0, 0);
     if (f.getDay() === s.dia && f > ahora){ if (!mejor || f < mejor.f) mejor = {s, f}; break; } } });
   if (!mejor) return null;
@@ -507,8 +502,8 @@ function proximaSalida(){
 let cart = [], ci = 0;
 function carrusel(){
   const ps = proximaSalida();
-  cart = [{k:"Club Camboriú", t:"Tu amor de Verano", s:"Fiestas y beneficios con tu pulsera"}];
-  if (ps) cart.push({k:"🎉 Próxima fiesta (ejemplo)", t:ps.t, s:ps.s});
+  cart = [{k:"Club Camboriú", t:AJ.lema || "Tu amor de Verano", s:AJ.bienvenida || "Fiestas y beneficios con tu pulsera"}];
+  if (ps) cart.push({k:AJ.cartel ? "🎉 Próxima fiesta (ejemplo)" : "🎉 Próxima fiesta", t:ps.t, s:ps.s});
   PUNTOS.forEach((p, i) => { if (p.tipo === "fiesta") cart.push({k:"★ Fiesta", t:p.nombre, s:p.recomienda || "", i}); });
   $("carr").innerHTML = cart.map(c => `<div class="it"><small>${esc(c.k)}</small><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>`).join("");
   ci = 0; mostrarCart();
@@ -590,16 +585,42 @@ function seguirRuta(){
 $("rFin").onclick = () => { destino = null; rutaPts = null; $("ruta").hidden = true; if (mapa.getLayer("ruta-linea")){ mapa.removeLayer("ruta-linea"); mapa.removeLayer("ruta-brillo"); mapa.removeSource("ruta"); } pintarEncuentros(); };
 
 /* ---------------- Arranque: datos + vuelo de entrada ---------------- */
-const datos = Promise.all([
-  fetch("lugares.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : []).catch(() => []),
-  fetch("coordinadores.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : []).catch(() => [])
-]);
+const DIAS = ["domingo","lunes","martes","miercoles","jueves","viernes","sabado"], sinAcento = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const HOJAS = ["Lugares", "Categorias", "Agenda", "Coordinadores", "Ajustes"];
+let ultima = "";
+function aplicar(d){
+  const texto = JSON.stringify(d); if (texto === ultima) return false; ultima = texto;
+  const [lug, cat, ag, co, aj] = d;
+  const t = {}; cat.forEach(c => { if (c.clave && c.nombre) t[c.clave.toLowerCase()] = {txt:c.nombre, c:/^#[0-9a-f]{6}$/i.test(c.color) ? c.color : "#5f6b72", i:c.icono || "⭐"}; });
+  if (Object.keys(t).length) TIPOS = t;
+  TIPOS.otros = {txt:"Otros", c:"#5f6b72", i:"📍"};
+  AGENDA = ag.map(f => ({nombre:f.fiesta, dia:DIAS.indexOf(sinAcento(f.dia)), hora:f.hora, v:f.visible})).filter(f => f.nombre && f.dia >= 0 && /^\d{1,2}:\d{2}$/.test(f.hora) && !/^no$/i.test(f.v || ""));
+  COORDS = co.filter(c => c.nombre && String(c.whatsapp || "").replace(/\D/g, "").length >= 10);
+  AJ = Datos.ajustes(aj);
+  $("demo").textContent = AJ.cartel || "";
+  if (AJ.titulo) $("iTit").textContent = AJ.titulo; if (AJ.lema) $("iLema").textContent = AJ.lema; if (AJ.subtitulo) $("iSub").textContent = AJ.subtitulo;
+  if (/^[\w.]+$/.test(AJ.instagram || "")){ $("ig").textContent = "@" + AJ.instagram; $("ig").href = "https://www.instagram.com/" + AJ.instagram; }
+  cargar(lug.map(Datos.lugar));
+  return true;
+}
+/* Planilla de Google → si no responde, la última copia guardada en el celular → si no hay, respaldo.json */
+async function traer(){
+  const d = await Promise.all(HOJAS.map(Datos.hoja)); pref("copia", JSON.stringify(d)); return d;
+}
+async function respaldo(){
+  try { const c = JSON.parse(pref("copia")); if (Array.isArray(c) && c.length === 5) return c; } catch(e) {}
+  return fetch("respaldo.json").then(r => r.json()).catch(() => [[], [], [], [], []]);
+}
+const datos = traer().catch(respaldo);
+async function actualizar(){
+  if (document.hidden || destino || $("ficha").classList.contains("ver") || $("modal").classList.contains("ver") || $("hoja").classList.contains("abierta")) return;
+  try { aplicar(await traer()); } catch(e) {}
+}
 let arranco = false;
 async function arrancar(){
   if (arranco) return; arranco = true;
-  const [lugares, coords] = await datos;
-  COORDS = Array.isArray(coords) ? coords : [];
-  cargar(Array.isArray(lugares) ? lugares : []);
+  try { aplicar(await datos); } catch(e) { console.warn(e); aplicar(await respaldo()); }
+  setInterval(actualizar, 120000); document.addEventListener("visibilitychange", actualizar);
   setTimeout(() => {
     $("intro").classList.add("fuera");
     mapa.flyTo({...VISTA, duration:5200, curve:1.3, essential:true});
@@ -611,18 +632,16 @@ setTimeout(() => $("intro").classList.add("fuera"), 9000);   // por si el mapa t
 mapa.on("error", e => console.warn(e && e.error));
 
 /* ================== Punto de encuentro ================== */
-const FB = (window.CONFIG && window.CONFIG.firebase) || {};
-const EN_VIVO = !!(FB.databaseURL && FB.apiKey && FB.email);
-const urlDb = ruta => FB.databaseURL.replace(/\/$/, "") + "/" + ruta + ".json";
+const enVivo = () => !!Datos.panelOk(AJ.panel_url);
 let encuentros = {}, marcas = {}, vistos = {}, sinConexion = false, iniciado = false;
 const slug = n => n.normalize("NFD").replace(/[^a-zA-Z0-9]/g, "").toLowerCase().slice(0, 30) || "coord";
-const num = Number.isFinite, textoError = e => e instanceof TypeError ? "Sin internet: no se guardó. Probá de nuevo." : e.message;
+const num = Number.isFinite, textoError = e => e.message;
 const valido = e => !!e && typeof e.nombre === "string" && num(e.lat) && num(e.lng) && Math.abs(e.lat) <= 90 && Math.abs(e.lng) <= 180 && num(e.ts) && num(e.vence) && e.vence > Date.now();
 const hace = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? "recién" : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m/60)} h`; };
 const hhmm = ts => new Date(ts).toLocaleTimeString("es-AR", {hour:"2-digit", minute:"2-digit", hour12:false});
 
 function guardados(){ try { return JSON.parse(pref("puntos") || "{}") || {}; } catch(e) { return {}; } }
-/* Sin base de datos: el punto viaja dentro del link (?punto=lat,lng,vence,ts&de=…&nota=…) */
+/* Respaldo: el punto también puede viaja dentro del link (?punto=lat,lng,vence,ts&de=…&nota=…) */
 function delLink(){
   const q = new URLSearchParams(location.search), [lat, lng, vence, ts] = String(q.get("punto") || "").split(",").map(Number);
   const e = {nombre:(q.get("de") || "Coordinación").slice(0, 30), nota:(q.get("nota") || "").slice(0, 80), lat, lng, vence, ts};
@@ -668,46 +687,41 @@ function recibir(datos){
   }
 }
 async function leer(){
-  try { const r = await fetch(urlDb("puntos"), {cache:"no-store"}); if (!r.ok) throw r; sinConexion = false; recibir(await r.json()); }
-  catch(err) { sinConexion = true; pintarEncuentros(); }
+  if (document.hidden) return;
+  try {
+    const filas = await Datos.hoja("Encuentro"), o = enVivo() ? {} : guardados();
+    filas.forEach(f => { if (f.id) o[f.id] = {nombre:f.nombre, nota:f.nota || "", lat:+f.lat, lng:+f.lng, ts:+f.ts, vence:+f.vence}; });
+    sinConexion = false; recibir({...o, ...delLink()});
+  } catch(e) { sinConexion = true; recibir({...(enVivo() ? {} : guardados()), ...encuentros, ...delLink()}); }
 }
 async function iniciarEncuentro(){
   if (iniciado) return; iniciado = true;
-  if (EN_VIVO){
-    await leer(); setInterval(leer, 10000);
-    try { const es = new EventSource(urlDb("puntos")); es.addEventListener("put", leer); es.addEventListener("patch", leer); } catch(e) {}
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) leer(); });
-  } else {
-    recibir({...guardados(), ...delLink()});
-    addEventListener("storage", ev => { if (ev.key === "cc-puntos") recibir(guardados()); });
-  }
+  await leer(); setInterval(leer, 10000);
+  document.addEventListener("visibilitychange", leer);
   setInterval(pintarEncuentros, 30000);
   if (new URLSearchParams(location.search).has("coord")){ $("bCoord").hidden = false; panelCoord(); }   // solo con el link del coordinador
 }
 
 /* ---- coordinador ---- */
 async function escribir(id, valor, clave){
-  if (!EN_VIVO){
-    const g = guardados(); valor ? g[id] = valor : delete g[id]; pref("puntos", JSON.stringify(g)); recibir(g); return;
+  if (!enVivo()){
+    const g = guardados(); valor ? g[id] = valor : delete g[id]; pref("puntos", JSON.stringify(g));
+    if (!valor) delete encuentros[id]; recibir({...encuentros, ...g}); return;
   }
-  const a = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(FB.apiKey),
-    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:FB.email, password:clave, returnSecureToken:true})});
-  if (!a.ok) throw new Error("Clave incorrecta.");
-  const {idToken} = await a.json();
-  const r = await fetch(urlDb("puntos/" + id) + "?auth=" + encodeURIComponent(idToken), {method:valor ? "PUT" : "DELETE", body:valor ? JSON.stringify(valor) : undefined});
-  if (!r.ok) throw new Error("No se pudo guardar.");
-  await leer();
+  await Datos.enviar(AJ.panel_url, valor ? {accion:"punto", clave, datos:{...valor, id}} : {accion:"quitarPunto", clave, id});
+  pref("clave", clave);
+  const n = {...encuentros}; valor ? n[id] = valor : delete n[id]; recibir(n);
 }
-let borrador = {nombre:pref("nombre") || "", nota:"", horas:"2", clave:""};
+let borrador = {nombre:pref("nombre") || "", nota:"", horas:"2", clave:pref("clave") || ""};
 function panelCoord(){
   cerrarFicha(); abrirHoja(false);
   const fijos = PUNTOS.map((p, i) => `<option value="${i}">${esc(p.nombre)}</option>`).join("");
   const mio = encuentros[slug(borrador.nombre)];
-  $("mCaja").innerHTML = `<h3>🚩 Marcar punto de encuentro</h3><p>${EN_VIVO ? "Lo ven al instante todos los que tengan el mapa abierto." : "Modo demostración: después de marcar, mandá el link al grupo."}</p>
+  $("mCaja").innerHTML = `<h3>🚩 Marcar punto de encuentro</h3><p>${enVivo() ? "Lo ven al instante todos los que tengan el mapa abierto." : "Después de marcar, mandá el link al grupo por WhatsApp."}</p>
     <label for="cNom">Tu nombre</label><input id="cNom" maxlength="30" autocomplete="name" value="${esc(borrador.nombre)}">
     <label for="cNota">Mensaje para el grupo</label><input id="cNota" maxlength="80" placeholder="Ej: salimos 22:30, busquen la bandera" value="${esc(borrador.nota)}">
     <label for="cHoras">Visible durante</label><select id="cHoras">${["1","2","4","8"].map(h => `<option value="${h}" ${h === borrador.horas ? "selected" : ""}>${h} h</option>`).join("")}</select>
-    ${EN_VIVO ? `<label for="cClave">Clave de coordinador</label><input id="cClave" type="password" autocomplete="current-password" value="${esc(borrador.clave)}">` : ""}
+    ${enVivo() ? `<label for="cClave">Clave de coordinador</label><input id="cClave" type="password" autocomplete="current-password" value="${esc(borrador.clave)}">` : ""}
     <button class="bb pri ancho" type="button" id="cAca">📍 Estoy acá (usar mi ubicación)</button>
     <button class="bb sec ancho" type="button" id="cMapa">👆 Elegir tocando el mapa</button>
     <label for="cFijo">O elegir un lugar</label><select id="cFijo"><option value="">—</option>${fijos}</select>
@@ -718,7 +732,7 @@ function panelCoord(){
   const tomar = () => {
     borrador = {nombre:$("cNom").value.trim(), nota:$("cNota").value.trim(), horas:$("cHoras").value, clave:$("cClave") ? $("cClave").value : ""};
     if (!borrador.nombre){ aviso("Escribí tu nombre.", true); return false; }
-    if (EN_VIVO && !borrador.clave){ aviso("Escribí la clave.", true); return false; }
+    if (enVivo() && !borrador.clave){ aviso("Escribí la clave.", true); return false; }
     pref("nombre", borrador.nombre); return true;
   };
   $("cAca").onclick = () => {
@@ -749,7 +763,7 @@ async function publicarPunto(lat, lng){
   try { await escribir(slug(e.nombre), e, borrador.clave); }
   catch(err) { aviso(textoError(err), true, 4500); return panelCoord(); }
   cerrarModal(); volarA(e);
-  if (EN_VIVO) return aviso("Listo: el grupo ya lo ve.");
+  if (enVivo()) return aviso("Listo: el grupo ya lo ve.");
   $("mCaja").innerHTML = `<h3>Punto marcado</h3><p>Mandá el link al grupo para que lo vean en su celular.</p>
     <a class="bb wa ancho" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`🚩 Punto de encuentro (${e.nombre}) ${e.nota}\n${linkDe(e)}`)}">Enviar por WhatsApp</a>
     <button class="bb sec ancho" type="button" id="mCerrar">Listo</button>`;
