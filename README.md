@@ -7,7 +7,7 @@
 | `index.html?coord` | Marcar el punto de encuentro |
 | `qr.html` | QR para imprimir, descargar o compartir. No cambia nunca |
 
-Los datos están en la planilla de Google (el ID está en `config.js`). Sus hojas: Lugares, Categorias, Agenda, Encuentro, Coordinadores, Ajustes, Iconos y Ayuda.
+Los datos están en la planilla de Google (el ID está en `config.js`). Sus hojas: Lugares, Anuncios (eventos con fecha), Categorias, Agenda, Encuentro, Coordinadores, Ajustes, Iconos y Ayuda.
 Si Google no responde, el mapa usa la última copia guardada en el celular o `respaldo.json`.
 
 - Activar el guardado con un toque: [ACTIVAR.md](ACTIVAR.md)

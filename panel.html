@@ -17,7 +17,7 @@ body{margin:0;background:var(--f);color:var(--tx);font:16px/1.45 Inter,system-ui
 header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:linear-gradient(100deg,#e89a13,var(--o) 55%,var(--r));color:#fff}
 header img{height:46px}header b{display:block;font-size:18px}header span{font-size:13px}
 main{max-width:640px;margin:0 auto;padding:14px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
 nav a{background:#fff;border:1px solid var(--l);border-radius:14px;padding:10px 4px;text-align:center;text-decoration:none;color:var(--tx);font-size:12.5px;font-weight:700}
 nav a i{display:block;font-style:normal;font-size:22px}
 button{font:700 15px Inter,sans-serif;border:0;border-radius:12px;min-height:46px;padding:10px 16px;cursor:pointer;background:var(--r);color:#fff}
@@ -60,6 +60,7 @@ ol{padding-left:20px;margin:8px 0}li{margin-bottom:6px}
     <a href="./" target="_blank"><i>🗺️</i>Ver mapa</a>
     <a href="./?coord"><i>🚩</i>Encuentro</a>
     <a href="qr.html"><i>🔳</i>QR</a>
+    <a id="aAnuncios" target="_blank" rel="noopener"><i>📣</i>Anuncios</a>
     <a id="aPlanilla" target="_blank" rel="noopener"><i>📋</i>Planilla</a>
   </nav>
 
@@ -116,6 +117,7 @@ const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem("
 const CAMPOS = ["id","nombre","categoria","icono","ubicacion","beneficio","recomienda","horario","info","pulsera","visible","ejemplo","foto"];
 let lugares = [], cats = [], iconos = [], url = "", clave = mem("clave") || "", pos = null, icono = "", foto = "", actual = null, mapa, pin, otros = [], ocupado = false;
 $("aPlanilla").href = "https://docs.google.com/spreadsheets/d/" + window.CONFIG.planilla + "/edit";
+$("aAnuncios").href = $("aPlanilla").href + "#gid=900";
 
 function aviso(t, mal){ const a = $("aviso"); a.textContent = t; a.classList.toggle("mal", !!mal); a.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.hidden = true, mal ? 5000 : 3000); }
 const color = c => /^#[0-9a-f]{6}$/i.test(c || "") ? c : "#5f6b72";

@@ -254,7 +254,7 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
 <script>
 {
 /* Todo esto se cambia en la planilla (hojas Agenda, Categorias, Coordinadores y Ajustes). Acá quedan valores de respaldo. */
-let AGENDA = [], AJ = {};
+let AGENDA = [], ANUNCIOS = [], AJ = {};
 const AVENIDAS = [
   {txt:"Av. Atlântica", osm:"Avenida Atlântica", c:"#38d3ff", b:[[-48.6354,-27.0063],[-48.6049,-26.9710]], nota:"Frente al mar, de punta a punta de la playa."},
   {txt:"Av. Brasil", osm:"Avenida Brasil", c:"#fbb816", b:[[-48.6373,-27.0049],[-48.6193,-26.9696]], nota:"Paralela al mar, la de los negocios y restaurantes."},
@@ -499,18 +499,42 @@ function proximaSalida(){
   const cuando = d === 0 ? "Hoy" : d === 1 ? `Mañana (${dias[mejor.f.getDay()]})` : dias[mejor.f.getDay()].replace(/^./, c => c.toUpperCase());
   return {t:mejor.s.nombre, s:`${cuando}, a las ${mejor.s.hora} · pedí tu entrada`};
 }
-let cart = [], ci = 0;
+/* Anuncios con fecha (hoja Anuncios): dicen solos "Hoy" o "Mañana" y desaparecen cuando pasa el evento */
+const plano = t => String(t || "").trim().toLowerCase();
+function anuncios(){
+  const ahora = new Date(), dias = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+  return ANUNCIOS.filter(a => a.titulo && a.repetir !== undefined && plano(a.visible) !== "no").map(a => {
+    const m = (a.fecha || "").match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/), h = (a.hora || "").match(/^(\d{1,2})(?:[:.h](\d{2}))?/);
+    const hora = h ? `${h[1]}:${h[2] || "00"}` : "";
+    const i = PUNTOS.findIndex(p => plano(p.nombre) === plano(a.lugar)), c = {t:a.titulo, i:i >= 0 ? i : undefined, mucho:plano(a.repetir) !== "normal", f:0};
+    let k = "Atención";
+    if (m){
+      const d = new Date(+m[3], m[2] - 1, +m[1]), fin = new Date(+m[3], m[2] - 1, +m[1] + 1, 6);   // las fiestas siguen de madrugada
+      if (fin < ahora) return null;
+      const n = Math.round((d - new Date(ahora).setHours(0, 0, 0, 0)) / 864e5);
+      k = n <= 0 ? "Hoy" : n === 1 ? "Mañana" : `${dias[d.getDay()]} ${m[1]}/${m[2]}`; c.f = +d;
+    }
+    c.k = "📣 " + k + (hora ? ` · ${hora}` : ""); c.s = [a.texto, a.lugar && "📍 " + a.lugar].filter(Boolean).join(" · ");
+    return c;
+  }).filter(Boolean).sort((a, b) => a.f - b.f);
+}
+let cart = [], ci = 0, cartAntes = "";
+function armarCart(){
+  const ps = proximaSalida(), an = anuncios(), mucho = an.filter(a => a.mucho);
+  const l = [{k:"Club Camboriú", t:AJ.lema || "Tu amor de Verano", s:AJ.bienvenida || "Fiestas y beneficios con tu pulsera"}, ...an.filter(a => !a.mucho)];
+  if (ps) l.push({k:AJ.cartel ? "🎉 Próxima fiesta (ejemplo)" : "🎉 Próxima fiesta", t:ps.t, s:ps.s});
+  PUNTOS.forEach((p, i) => { if (p.tipo === "fiesta") l.push({k:"★ Fiesta", t:p.nombre, s:p.recomienda || "", i}); });
+  return mucho.length ? l.flatMap((c, n) => [mucho[n % mucho.length], c]) : l;      // MUCHO: aparece uno sí, uno no
+}
 function carrusel(){
-  const ps = proximaSalida();
-  cart = [{k:"Club Camboriú", t:AJ.lema || "Tu amor de Verano", s:AJ.bienvenida || "Fiestas y beneficios con tu pulsera"}];
-  if (ps) cart.push({k:AJ.cartel ? "🎉 Próxima fiesta (ejemplo)" : "🎉 Próxima fiesta", t:ps.t, s:ps.s});
-  PUNTOS.forEach((p, i) => { if (p.tipo === "fiesta") cart.push({k:"★ Fiesta", t:p.nombre, s:p.recomienda || "", i}); });
-  $("carr").innerHTML = cart.map(c => `<div class="it"><small>${esc(c.k)}</small><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>`).join("");
-  ci = 0; mostrarCart();
+  const nuevo = armarCart(), txt = JSON.stringify(nuevo); ci = 0;
+  if (txt !== cartAntes){ cartAntes = txt; cart = nuevo;
+    $("carr").innerHTML = cart.map(c => `<div class="it"><small>${esc(c.k)}</small><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>`).join(""); }
+  mostrarCart();
 }
 function mostrarCart(){
   const its = $("carr").children; [...its].forEach((e, i) => e.classList.toggle("ver", i === ci));
-  clearTimeout(mostrarCart.t); mostrarCart.t = setTimeout(() => { ci = (ci + 1) % cart.length; mostrarCart(); }, 4800);
+  clearTimeout(mostrarCart.t); mostrarCart.t = setTimeout(() => { ci++; ci < cart.length ? mostrarCart() : carrusel(); }, 4800);   // en cada vuelta revisa fechas
 }
 $("carr").onclick = () => { const c = cart[ci]; if (c && c.i !== undefined) abrirFicha(c.i); };
 
@@ -586,11 +610,12 @@ $("rFin").onclick = () => { destino = null; rutaPts = null; $("ruta").hidden = t
 
 /* ---------------- Arranque: datos + vuelo de entrada ---------------- */
 const DIAS = ["domingo","lunes","martes","miercoles","jueves","viernes","sabado"], sinAcento = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const HOJAS = ["Lugares", "Categorias", "Agenda", "Coordinadores", "Ajustes"];
+const HOJAS = ["Lugares", "Categorias", "Agenda", "Coordinadores", "Ajustes", "Anuncios"];
 let ultima = "";
 function aplicar(d){
   const texto = JSON.stringify(d); if (texto === ultima) return false; ultima = texto;
-  const [lug, cat, ag, co, aj] = d;
+  const [lug, cat, ag, co, aj, an] = d;
+  ANUNCIOS = an || [];
   const t = {}; cat.forEach(c => { if (c.clave && c.nombre) t[c.clave.toLowerCase()] = {txt:c.nombre, c:/^#[0-9a-f]{6}$/i.test(c.color) ? c.color : "#5f6b72", i:c.icono || "⭐"}; });
   if (Object.keys(t).length) TIPOS = t;
   TIPOS.otros = {txt:"Otros", c:"#5f6b72", i:"📍"};
@@ -608,8 +633,8 @@ async function traer(){
   const d = await Promise.all(HOJAS.map(Datos.hoja)); pref("copia", JSON.stringify(d)); return d;
 }
 async function respaldo(){
-  try { const c = JSON.parse(pref("copia")); if (Array.isArray(c) && c.length === 5) return c; } catch(e) {}
-  return fetch("respaldo.json").then(r => r.json()).catch(() => [[], [], [], [], []]);
+  try { const c = JSON.parse(pref("copia")); if (Array.isArray(c) && c.length >= 5) return c; } catch(e) {}
+  return fetch("respaldo.json").then(r => r.json()).catch(() => [[], [], [], [], [], []]);
 }
 const datos = traer().catch(respaldo);
 async function actualizar(){
