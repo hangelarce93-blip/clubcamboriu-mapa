@@ -501,12 +501,17 @@ function proximaSalida(){
 }
 /* Anuncios con fecha (hoja Anuncios): dicen solos "Hoy" o "Mañana" y desaparecen cuando pasa el evento */
 const plano = t => String(t || "").trim().toLowerCase();
+/* repetir: "CADA 3" = una vez cada 3 carteles. NORMAL o vacío = 0, un turno por vuelta */
+function frecuencia(v){
+  if (plano(v) === "mucho") return 2;
+  const n = +(String(v || "").match(/\d+/) || [0])[0]; return n ? Math.min(50, Math.max(2, n)) : 0;
+}
 function anuncios(){
   const ahora = new Date(), dias = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
   return ANUNCIOS.filter(a => a.titulo && a.repetir !== undefined && plano(a.visible) !== "no").map(a => {
     const m = (a.fecha || "").match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/), h = (a.hora || "").match(/^(\d{1,2})(?:[:.h](\d{2}))?/);
     const hora = h ? `${h[1]}:${h[2] || "00"}` : "";
-    const i = PUNTOS.findIndex(p => plano(p.nombre) === plano(a.lugar)), c = {t:a.titulo, i:i >= 0 ? i : undefined, mucho:plano(a.repetir) !== "normal", f:0};
+    const i = PUNTOS.findIndex(p => plano(p.nombre) === plano(a.lugar)), c = {t:a.titulo, i:i >= 0 ? i : undefined, cada:frecuencia(a.repetir), f:0};
     let k = "Atención";
     if (m){
       const d = new Date(+m[3], m[2] - 1, +m[1]), fin = new Date(+m[3], m[2] - 1, +m[1] + 1, 6);   // las fiestas siguen de madrugada
@@ -518,25 +523,38 @@ function anuncios(){
     return c;
   }).filter(Boolean).sort((a, b) => a.f - b.f);
 }
-let cart = [], ci = 0, cartAntes = "";
+let cart = [], cartAntes = "", actual = null;
+const turno = {n:0, base:0, seguidos:0, ultimo:{}};
 function armarCart(){
-  const ps = proximaSalida(), an = anuncios(), mucho = an.filter(a => a.mucho);
-  const l = [{k:"Club Camboriú", t:AJ.lema || "Tu amor de Verano", s:AJ.bienvenida || "Fiestas y beneficios con tu pulsera"}, ...an.filter(a => !a.mucho)];
+  const ps = proximaSalida(), an = anuncios();
+  const l = [{k:"Club Camboriú", t:AJ.lema || "Tu amor de Verano", s:AJ.bienvenida || "Fiestas y beneficios con tu pulsera"}, ...an.filter(a => !a.cada)];
   if (ps) l.push({k:AJ.cartel ? "🎉 Próxima fiesta (ejemplo)" : "🎉 Próxima fiesta", t:ps.t, s:ps.s});
   PUNTOS.forEach((p, i) => { if (p.tipo === "fiesta") l.push({k:"★ Fiesta", t:p.nombre, s:p.recomienda || "", i}); });
-  return mucho.length ? l.flatMap((c, n) => [mucho[n % mucho.length], c]) : l;      // MUCHO: aparece uno sí, uno no
+  return [...an.filter(a => a.cada).sort((a, b) => a.cada - b.cada), ...l];
+}
+/* Elige el próximo cartel: primero el anuncio con frecuencia más atrasado; si a ninguno le toca, sigue la ronda común.
+   Si hay demasiados anuncios se reparten según su frecuencia, y 1 de cada 4 carteles siempre es común. */
+const clave = c => c.t + "|" + c.f + "|" + c.s;
+function elegirCart(){
+  const fijos = cart.filter(c => c.cada), comunes = cart.filter(c => !c.cada);
+  let mejor = null, max = 0;
+  if (turno.seguidos < 3) fijos.forEach(c => {
+    const u = turno.ultimo[clave(c)], atraso = u === undefined ? 1e6 : (turno.n - u) / c.cada;
+    if (atraso >= 1 && atraso > max){ mejor = c; max = atraso; }
+  });
+  if (mejor){ turno.ultimo[clave(mejor)] = turno.n; turno.seguidos++; }
+  else { mejor = comunes[turno.base++ % comunes.length]; turno.seguidos = 0; }
+  turno.n++; return mejor;
 }
 function carrusel(){
-  const nuevo = armarCart(), txt = JSON.stringify(nuevo); ci = 0;
+  const nuevo = armarCart(), txt = JSON.stringify(nuevo);          // se rehace solo si cambió algo (datos, "Mañana" → "Hoy")
   if (txt !== cartAntes){ cartAntes = txt; cart = nuevo;
     $("carr").innerHTML = cart.map(c => `<div class="it"><small>${esc(c.k)}</small><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>`).join(""); }
-  mostrarCart();
+  actual = elegirCart(); const n = cart.indexOf(actual);
+  [...$("carr").children].forEach((e, i) => e.classList.toggle("ver", i === n));
+  clearTimeout(carrusel.t); carrusel.t = setTimeout(carrusel, 4800);
 }
-function mostrarCart(){
-  const its = $("carr").children; [...its].forEach((e, i) => e.classList.toggle("ver", i === ci));
-  clearTimeout(mostrarCart.t); mostrarCart.t = setTimeout(() => { ci++; ci < cart.length ? mostrarCart() : carrusel(); }, 4800);   // en cada vuelta revisa fechas
-}
-$("carr").onclick = () => { const c = cart[ci]; if (c && c.i !== undefined) abrirFicha(c.i); };
+$("carr").onclick = () => { if (actual && actual.i !== undefined) abrirFicha(actual.i); };
 
 /* ---------------- Dónde estoy ---------------- */
 function ubicarme(){
