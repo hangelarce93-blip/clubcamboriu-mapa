@@ -465,12 +465,13 @@ function escribirA(p, c){
   window.open(`https://wa.me/${tel}?text=${encodeURIComponent(`¡Hola${c ? " " + c.nombre : ""}! Quiero mi entrada para: ${p.nombre}`)}`, "_blank", "noopener");
 }
 function elegirCoordinador(p){
-  if (COORDS.length < 2) return escribirA(p, COORDS[0]);
+  if (!COORDS.length) return escribirA(p);
+  const ult = pref("coordinador");                 // recuerda a quién eligió la última vez
   $("mCaja").innerHTML = `<h3>¿A quién le escribís?</h3><p>Elegí a tu coordinador para <b>${esc(p.nombre)}</b>.</p>` +
-    COORDS.map((c, i) => `<button class="coord" type="button" data-i="${i}"><span class="av2">${esc(c.nombre.charAt(0).toUpperCase())}</span><b>${esc(c.nombre)}</b></button>`).join("") +
+    COORDS.map((c, i) => `<button class="coord ${c.nombre === ult ? "elegido" : ""}" type="button" data-i="${i}"><span class="av2">${esc(c.nombre.trim().charAt(0).toUpperCase())}</span><span><b>${esc(c.nombre)}</b><small>${c.nombre === ult ? "Tu coordinador" : "Coordinador Club Camboriú"}</small></span></button>`).join("") +
     `<button class="bb sec ancho" type="button" id="mCerrar">Cancelar</button>`;
   $("modal").classList.add("ver"); $("mCerrar").onclick = cerrarModal;
-  $("mCaja").querySelectorAll(".coord").forEach(b => b.onclick = () => { cerrarModal(); escribirA(p, COORDS[+b.dataset.i]); });
+  $("mCaja").querySelectorAll(".coord").forEach(b => b.onclick = () => { const c = COORDS[+b.dataset.i]; pref("coordinador", c.nombre); cerrarModal(); escribirA(p, c); });
 }
 function cerrarModal(){ $("modal").classList.remove("ver"); }
 $("modal").onclick = e => { if (e.target === $("modal")) cerrarModal(); };
