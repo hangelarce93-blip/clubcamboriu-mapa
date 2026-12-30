@@ -280,7 +280,8 @@ let TIPOS = {
   servicio:{txt:"Servicios", c:"#2b8fd6", i:"💈"}, atractivo:{txt:"Atractivos", c:"#e89a13", i:"⭐"}, compras:{txt:"Compras", c:"#8e3fa8", i:"🛍️"}
 };
 const CENTRO = [-48.6330, -26.9895];               // [lng, lat]
-const VISTA = {center:CENTRO, zoom:15.7, pitch:62, bearing:-70};
+/* Vista de entrada: los locales asociados (Av. Central y Av. Brasil) con la playa abajo, sin que los tapen los botones */
+const VISTA = {center:[-48.6330, -26.9884], zoom:16.3, pitch:45, bearing:-90};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fotoOk = Datos.fotoOk;
@@ -434,7 +435,7 @@ $("chips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return;
 $("lista").onclick = e => { const li = e.target.closest("li[data-i]"); if (li) { abrirHoja(false); abrirFicha(+li.dataset.i); } };
 
 /* nombres de los lugares visibles al acercarse */
-const nombres = () => $("map").classList.toggle("cerca", mapa.getZoom() >= 15.8);
+const nombres = () => $("map").classList.toggle("cerca", mapa.getZoom() >= 16.6);
 mapa.on("zoomend", nombres);
 /* de lejos, los pines se achican para no tapar las avenidas */
 const lejos = () => $("map").classList.toggle("lejos", mapa.getZoom() < 14);
@@ -679,7 +680,7 @@ async function arrancar(){
   setInterval(actualizar, 120000); document.addEventListener("visibilitychange", actualizar);
   setTimeout(() => {
     $("intro").classList.add("fuera");
-    mapa.flyTo({...VISTA, duration:5200, curve:1.3, essential:true});
+    mapa.flyTo({...VISTA, offset:[-Math.min(30, innerWidth*.08), Math.min(130, innerHeight*.16)], duration:5200, curve:1.3, essential:true});
     mapa.once("moveend", () => { nombres(); iniciarEncuentro(); }); setTimeout(iniciarEncuentro, 8000);
   }, 900);
 }
