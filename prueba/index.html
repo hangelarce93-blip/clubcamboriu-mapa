@@ -644,16 +644,14 @@ body.hoja-si #aviso{top:calc(var(--st) + 92px)}
 
 /* carteles quietos: logo si hay lugar, punto si no */
 .mk{z-index:2}.mk.chico{z-index:1}.mk:not(.lg){z-index:3}.mk.elegido{z-index:6}
-.mk .logo img,.medio .mk .logo img{max-width:58px;max-height:30px}.mk .logo.red img,.medio .mk .logo.red img{max-height:36px}
+/* todos los logos ocupan la misma superficie, sean anchos o cuadrados (--w y --h salen de la forma de cada uno) */
+.mk .logo img,.medio .mk .logo img,.mk .logo.red img,.medio .mk .logo.red img{width:calc(var(--w,38px)*var(--k,1));height:calc(var(--h,38px)*var(--k,1));max-width:none;max-height:none;object-fit:contain}
+.mk.chico .logo{--k:.84}.mk.elegido .logo{--k:1.12}
 .mk .logo,.mk .pin{transform-origin:50% 100%;animation:abre .26s var(--ent)}
 @keyframes abre{from{transform:scale(.6);opacity:.2}}
 .mk.nada{visibility:hidden;pointer-events:none}.mk.nada>*{pointer-events:none!important}
-.mk.chico .logo{border-width:1.5px;border-radius:6px}.mk.chico .logo img,.medio .mk.chico .logo img{max-width:34px;max-height:19px;border-radius:4.5px}
-.mk.chico .logo.red{border-radius:50%}.mk.chico .logo.red img,.medio .mk.chico .logo.red img{max-height:24px;border-radius:0}
-.mk.chico .pin{width:24px;height:24px;border-width:1.5px;margin-bottom:4px}.mk.chico .pin svg{width:14px;height:14px}.mk.chico .pin .emo{width:16px;height:16px;font-size:11px}
+.mk.chico .pin{width:32px;height:32px;margin-bottom:5px}.mk.chico .pin svg{width:18px;height:18px}
 .mk.chico .msello,.mk.chico .nom,.mk.chico .bn{display:none}
-.mk.chico .logo::after,.mk.chico .pin::after,.medio .mk.chico .logo::after{width:7px;height:7px;margin-left:-3.5px;bottom:-4px;display:block}
-.mk.chico .logo::before{content:"";position:absolute;inset:-9px;z-index:2}
 /* de lejos: nunca puntos, siempre el dibujo o el logo en chico */
 .mk.elegido .logo{box-shadow:0 0 0 3px var(--ambar),var(--s2)}
 </style>
@@ -766,7 +764,7 @@ let TIPOS = {
 };
 const CENTRO = [-48.6330, -26.9895];               // [lng, lat]
 /* Vista de entrada: los locales asociados (Av. Central y Av. Brasil) con la playa abajo, sin que los tapen los botones */
-const VISTA = {center:[-48.6330, -26.9884], zoom:16.3, pitch:45, bearing:-90};
+const VISTA = {center:[-48.6330, -26.9884], zoom:16.7, pitch:45, bearing:-90};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fotoOk = Datos.fotoOk;
@@ -919,6 +917,9 @@ function cargar(lista){
     el.className = "mk" + (socio ? " socio" : "") + (fotoOk(p.logo) ? " lg" : ""); el.style.setProperty("--c", TIPOS[p.tipo].c);
     el.innerHTML = `${logoDe(p) || `<div class="pin">${emo(p.tipo, p.icono)}</div>`}${socio ? `<span class="msello">${SELLO}</span>` : ""}<span class="nom">${esc(p.nombre)}</span>`;
     el.onclick = e => { e.stopPropagation(); abrirFicha(i); };
+    const im = el.querySelector(".logo img"), medir = () => { const q = Math.min(3, Math.max(.8, im.naturalWidth / im.naturalHeight || 1)), a = Math.sqrt(1480 * q);
+      im.style.setProperty("--w", a.toFixed(1) + "px"); im.style.setProperty("--h", (a / q).toFixed(1) + "px"); };
+    if (im) im.complete && im.naturalWidth ? medir() : im.addEventListener("load", medir);
     p.marca = new maplibregl.Marker({element:el, anchor:"bottom"}).setLngLat([+p.lng, +p.lat]);
   });
   chips(); pintar(); pintarSemana(); carrusel();
@@ -931,7 +932,7 @@ function repartir(){
   const zoomPara = (px, m, lat) => Math.log2(px / Math.max(m, 1) * 40075016 * Math.cos(lat * Math.PI / 180) / 512);
   vis.map((p, i) => [p, i]).sort((a, b) => peso(a[0]) - peso(b[0]) || a[1] - b[1]).forEach(([p]) => {
     p.desde = 14.5; p.mini = 0;                    // desde qué zoom se ve grande y desde cuál se ve chico
-    antes.forEach(o => { const m = dist(o, p); p.desde = Math.max(p.desde, zoomPara(58, m, p.lat)); p.mini = Math.max(p.mini, zoomPara(22, m, p.lat)); });
+    antes.forEach(o => { const m = dist(o, p); p.desde = Math.max(p.desde, zoomPara(52, m, p.lat)); p.mini = Math.max(p.mini, zoomPara(22, m, p.lat)); });
     p.desde = Math.min(p.desde, 18.4); p.mini = Math.min(p.mini, 16.2); antes.push(p);   // al nivel con el que abre el mapa ya se ven todos
   });
   abrirLogos();
