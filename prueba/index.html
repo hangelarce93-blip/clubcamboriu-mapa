@@ -21,8 +21,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon-192.png">
-<link rel="stylesheet" href="lib/maplibre-gl.css">
 <style>
+/* lo que el mapa necesita para ubicar carteles. Va acá adentro: si un archivo aparte no baja, los lugares aparecen corridos */
+.maplibregl-map{font:12px/20px Helvetica Neue,Arial,Helvetica,sans-serif;overflow:hidden;position:relative;-webkit-tap-highlight-color:rgb(0 0 0/0)}.maplibregl-canvas{left:0;position:absolute;top:0}.maplibregl-canvas-container.maplibregl-interactive.maplibregl-track-pointer{cursor:pointer}.maplibregl-canvas-container.maplibregl-touch-zoom-rotate,.maplibregl-canvas-container.maplibregl-touch-zoom-rotate .maplibregl-canvas{touch-action:pan-x pan-y}.maplibregl-canvas-container.maplibregl-touch-drag-pan,.maplibregl-canvas-container.maplibregl-touch-drag-pan .maplibregl-canvas{touch-action:pinch-zoom}.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas{touch-action:none}.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-top-left,.maplibregl-ctrl-top-right{pointer-events:none;position:absolute;z-index:2}.maplibregl-ctrl-top-left{left:0;top:0}.maplibregl-ctrl-top-right{right:0;top:0}.maplibregl-ctrl-bottom-left{bottom:0;left:0}.maplibregl-ctrl-bottom-right{bottom:0;right:0}.maplibregl-ctrl{clear:both;pointer-events:auto;transform:translate(0)}.maplibregl-ctrl-top-left .maplibregl-ctrl{float:left;margin:10px 0 0 10px}.maplibregl-ctrl-top-right .maplibregl-ctrl{float:right;margin:10px 10px 0 0}.maplibregl-ctrl-bottom-left .maplibregl-ctrl{float:left;margin:0 0 10px 10px}.maplibregl-ctrl-bottom-right .maplibregl-ctrl{float:right;margin:0 10px 10px 0}.maplibregl-ctrl.maplibregl-ctrl-attrib{background-color:hsla(0,0%,100%,.5);margin:0;padding:0 5px}.maplibregl-ctrl-attrib.maplibregl-compact{background-color:#fff;border-radius:12px;box-sizing:content-box;color:#000;margin:10px;min-height:20px;padding:2px 24px 2px 0;position:relative}.maplibregl-ctrl-attrib.maplibregl-compact-show{padding:2px 28px 2px 8px;visibility:visible}.maplibregl-ctrl-bottom-left>.maplibregl-ctrl-attrib.maplibregl-compact-show,.maplibregl-ctrl-top-left>.maplibregl-ctrl-attrib.maplibregl-compact-show{border-radius:12px;padding:2px 8px 2px 28px}.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner{display:none}.maplibregl-ctrl-attrib-button{background-color:hsla(0,0%,100%,.5);background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E");border:0;border-radius:12px;box-sizing:border-box;cursor:pointer;display:none;height:24px;outline:none;position:absolute;right:0;top:0;width:24px}.maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button{-webkit-appearance:none;-moz-appearance:none;appearance:none;list-style:none}.maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button::-webkit-details-marker{display:none}.maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib-button,.maplibregl-ctrl-top-left .maplibregl-ctrl-attrib-button{left:0}.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button,.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner{display:block}.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button{background-color:rgb(0 0 0/5%)}.maplibregl-ctrl-bottom-right>.maplibregl-ctrl-attrib.maplibregl-compact:after{bottom:0;right:0}.maplibregl-ctrl-top-right>.maplibregl-ctrl-attrib.maplibregl-compact:after{right:0;top:0}.maplibregl-ctrl-top-left>.maplibregl-ctrl-attrib.maplibregl-compact:after{left:0;top:0}.maplibregl-ctrl-bottom-left>.maplibregl-ctrl-attrib.maplibregl-compact:after{bottom:0;left:0}.maplibregl-ctrl-attrib.maplibregl-compact:after{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='%23fff' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E")}.maplibregl-ctrl-attrib.maplibregl-compact:after{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E")}.maplibregl-ctrl-attrib a{color:rgba(0,0,0,.75);text-decoration:none}.maplibregl-ctrl-attrib a:hover{color:inherit;text-decoration:underline}.maplibregl-marker{left:0;position:absolute;top:0;transition:opacity .2s;will-change:transform}
 @font-face{font-family:Shrikhand;font-display:swap;src:url(fonts/shrikhand-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Yellowtail;font-display:swap;src:url(fonts/yellowtail-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
@@ -620,6 +621,21 @@ body.hoja-si #bAyuda{display:none}
 body.hoja-si #aviso{top:calc(var(--st) + 92px)}
 #ficha .cerrar{position:sticky;top:10px;right:auto;margin:10px 10px -54px auto}
 #ficha .acc{padding-bottom:12px}
+
+/* avenidas: siempre a la vista, a la derecha. La elegida queda pintada con una X; tocarla de nuevo la saca */
+#ctl{right:auto;left:calc(var(--sl) + 10px)}
+#bAyuda{left:calc(var(--sl) + 12px);bottom:calc(var(--piso) + 214px)}
+#avs{left:auto;right:calc(var(--sr) + 10px);bottom:var(--piso);display:block;pointer-events:auto;border-radius:24px;padding:7px 4px 4px;background:var(--v-solido);box-shadow:var(--v-luz),var(--v-sombra)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#avs{background:var(--v-velo);-webkit-backdrop-filter:blur(4px) saturate(1.8) brightness(.53);backdrop-filter:blur(4px) saturate(1.8) brightness(.53)}}
+#avs::before{display:block}#avs .tit{display:block;padding:0 11px 3px;font:600 12px var(--fh)}
+#avs .fila{display:flex;flex-direction:column;gap:0;padding:0;overflow:visible;-webkit-mask:none;mask:none}
+#avs .av{width:100%;min-height:40px;padding:6px 12px 6px 11px;background:none;box-shadow:none;border-radius:20px;color:var(--tx)}
+#avs .av svg{display:none;width:13px;height:13px;margin-left:auto;stroke:currentColor;stroke-width:3.4;fill:none}
+#avs .av[aria-pressed=true]{background:var(--c);color:var(--sobre-ambar);box-shadow:var(--v-gota)}#avs .av[aria-pressed=true] i{display:none}#avs .av[aria-pressed=true] svg{display:block;margin:0 -1px 0 -2px;order:-1}
+@media (max-height:640px){#ctl .bt{height:44px;width:44px}#ctl{padding:3px}#bAyuda{bottom:calc(var(--piso) + 194px);width:50px;height:50px}#avs .av{min-height:36px;padding-top:4px;padding-bottom:4px}#avs .tit{display:none}#avs{padding-top:4px}}
+/* acostado: no hay alto para una columna de seis, van en dos */
+@media (max-height:430px){#ctl{bottom:calc(var(--sb) + 8px)}#bAyuda{left:calc(var(--sl) + 70px);bottom:calc(var(--sb) + 8px)}#avs{bottom:calc(var(--sb) + 8px)}
+ #hoja,#encuentro,#ruta,#elegir{max-width:none;margin:0;left:calc(var(--sl) + 130px);right:calc(var(--sr) + 158px)}}
 </style>
 </head>
 <body>
@@ -675,7 +691,7 @@ body.hoja-si #aviso{top:calc(var(--st) + 92px)}
 </div>
 <button class="bt" id="bAyuda" type="button" aria-label="Necesito ayuda"><b>SOS</b><span>Ayuda</span></button>
 
-<nav id="avs" aria-label="Avenidas"><button id="bAvs" class="vidrio" type="button" aria-expanded="false"><i></i><span>Avenidas</span></button><div class="fila"></div></nav>
+<nav id="avs" aria-label="Avenidas"><span class="tit">Avenidas</span><div class="fila"></div></nav>
 <div id="aviso" role="status"></div>
 <div id="tour" hidden></div>
 
@@ -808,13 +824,13 @@ function volar(o, ms){
 function encuadrar(pts, maxZoom){
   if (!pts.length) return;
   const m = pts.map(p => { const c = maplibregl.MercatorCoordinate.fromLngLat(p); return [c.x, c.y]; });
-  const w = innerWidth, h = innerHeight, pad = {top:Math.min(110, h*.28), bottom:Math.min((parseInt(document.documentElement.style.getPropertyValue("--piso")) || 84) + 50, h*.45), left:Math.min(40, w*.1), right:Math.min(74, w*.19)};
+  const w = innerWidth, h = innerHeight, pad = {top:Math.min(110, h*.28), bottom:Math.min((parseInt(document.documentElement.style.getPropertyValue("--piso")) || 84) + 50, h*.45), left:Math.min(74, w*.19), right:Math.min(150, w*.37)};
   const aw = w - pad.left - pad.right, ah = h - pad.top - pad.bottom;
-  let mejor = null;                               // en 3D prueba giros y elige el que muestra todo más grande
-  for (let g = en3d ? -90 : 0; g <= (en3d ? 90 : 0); g += 5){
+  let mejor = null;                               // en 3D prueba giros y elige el que muestra todo más grande, siempre con el mar abajo o a la derecha
+  for (let g = en3d ? -90 : 0; g <= 0; g += 5){
     const a = -g * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), X = m.map(([x, y]) => x*cs - y*sn), Y = m.map(([x, y]) => x*sn + y*cs);
     const x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
-    const z = Math.log2(Math.min(aw / Math.max(x1 - x0, 1e-9), ah / Math.max(y1 - y0, 1e-9)) / 512);
+    const z = Math.min(maxZoom + (en3d ? .25 : 0), Math.log2(Math.min(aw / Math.max(x1 - x0, 1e-9), ah / Math.max(y1 - y0, 1e-9)) / 512));
     if (!mejor || z > mejor.z + .02){ const cx = (x0 + x1)/2, cy = (y0 + y1)/2; mejor = {z, g, x:cx*cs + cy*sn, y:cy*cs - cx*sn}; }
   }
   const c = new maplibregl.MercatorCoordinate(mejor.x, mejor.y).toLngLat();
@@ -828,8 +844,6 @@ fetch("avenidas.json").then(r => r.json()).then(j => j.features.forEach(f => TRA
 function marcarAvenida(av){
   avActiva = av;
   document.querySelectorAll(".av").forEach(b => b.setAttribute("aria-pressed", b.dataset.osm === (av && av.osm)));
-  $("bAvs").lastElementChild.textContent = av ? av.txt : "Avenidas"; av ? $("bAvs").style.setProperty("--c", av.c) : $("bAvs").style.removeProperty("--c");
-  if (av){ $("avs").classList.remove("abierta"); $("bAvs").setAttribute("aria-expanded", false); }
   const f = av ? ["==", ["get", "name"], av.osm] : ["==", ["get", "name"], "__nada__"];
   if (!mapa.getLayer("av-linea")) return void mapa.once("styledata", () => marcarAvenida(avActiva));
   mapa.setFilter("av-linea", f); mapa.setFilter("av-brillo", f);
@@ -841,11 +855,10 @@ function marcarAvenida(av){
 }
 AVENIDAS.forEach(av => {
   const b = document.createElement("button"); b.type = "button"; b.className = "av"; b.dataset.osm = av.osm; b.style.setProperty("--c", av.c);
-  b.innerHTML = `<i></i>${esc(av.txt)}`; b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<i></i>${esc(av.txt)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`; b.setAttribute("aria-pressed", "false");
   b.onclick = () => marcarAvenida(avActiva === av ? null : av);
   $("avs").lastElementChild.appendChild(b);
 });
-$("bAvs").onclick = () => { const si = $("avs").classList.toggle("abierta"); $("bAvs").setAttribute("aria-expanded", si); acomodarPronto(); };
 /* los controles flotan justo arriba de lo que haya abajo (hoja, punto de encuentro o ruta) */
 const piso = () => { const y = Math.min(...["hoja", "encuentro", "ruta", "elegir"].map(i => $(i)).filter(e => e.offsetHeight && !$("hoja").classList.contains("abierta")).map(e => e.id === "hoja" ? innerHeight - $("tir").offsetHeight + 6 - parseInt(getComputedStyle($("cuerpo")).paddingBottom) : e.offsetTop));
   if (isFinite(y)) document.documentElement.style.setProperty("--piso", Math.round(innerHeight - y + 10) + "px"); };
@@ -891,7 +904,7 @@ const pisa = (a, b) => Math.max(0, Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math
 function acomodar(){
   const z = mapa.getZoom(); $("map").classList.toggle("medio", z < 15.6);
   const m = $("map").getBoundingClientRect(), W = m.width, H = m.height;
-  const tapado = [...document.querySelectorAll("#cab,#ctl,#bAyuda,#bAvs,#avs.abierta .fila,#hoja:not(.abierta)")].map(e => { const q = e.getBoundingClientRect(); return {x:q.left - m.left + q.width / 2, y:q.top - m.top + q.height / 2, w:q.width, h:q.height}; });
+  const tapado = [...document.querySelectorAll("#cab,#ctl,#bAyuda,#avs,#hoja:not(.abierta)")].map(e => { const q = e.getBoundingClientRect(); return {x:q.left - m.left + q.width / 2, y:q.top - m.top + q.height / 2, w:q.width, h:q.height}; });
   const cajas = conMarca().map(p => {
     const el = p.marca.getElement(), l = el.querySelector(".logo"), t = l || el.querySelector(".pin"), q = mapa.project([p.lng, p.lat]);
     return t && {p, l, w:t.offsetWidth + 4, h:t.offsetHeight + (l ? 4 : 10), x:q.x, y:q.y - (l ? el.offsetHeight / 2 : el.offsetHeight - t.offsetHeight / 2)};
@@ -1145,7 +1158,7 @@ function marcarLlegada(id, e){
 /* ---------------- Tutorial de bienvenida: sale solo la primera vez, y se repite desde la brújula ---------------- */
 const PASOS = [
   {logo:true, t:"¡Te damos la bienvenida!", x:"Este es el mapa del Club Camboriú. Te mostramos en un minuto cómo aprovecharlo."},
-  {en:() => [...document.querySelectorAll(".mk .logo")].map(e => ({e, q:e.getBoundingClientRect()})).filter(({q}) => q.top > 110 && q.bottom < innerHeight - 110 && q.left > 4 && q.right < innerWidth - 62)
+  {en:() => [...document.querySelectorAll(".mk .logo")].map(e => ({e, q:e.getBoundingClientRect()})).filter(({q}) => q.top > 110 && q.bottom < innerHeight - 110 && q.left > 64 && q.right < innerWidth - 4)
       .sort((a, b) => a.q.top - b.q.top).map(o => o.e)[0], t:"Los logos son tus descuentos", x:"Tocá un logo para ver qué te dan con la pulsera y cómo llegar a pie."},
   {en:() => $("tir"), t:"Las fiestas de la semana", x:"Tocá \"Lugares\" para ver qué hay cada noche. Con \"Pedir entrada\" le escribís a un coordinador, y con la entrada te llevás la pulsera."},
   {en:() => $("bYo"), t:"¿Dónde estoy?", x:"Tocá la flecha y te marcamos en el mapa. Así ves qué te queda más cerca."},
@@ -1422,7 +1435,7 @@ async function arrancar(){
   const hayFoto = new Promise(r => { if (sinMapa) return r(); const v = () => { if (mapa.isSourceLoaded("sat")){ mapa.off("sourcedata", v); r(); } }; mapa.on("sourcedata", v); setTimeout(r, 2500); });
   hayFoto.then(() => {
     $("intro").classList.add("fuera");
-    volar({...VISTA, offset:[-Math.min(20, innerWidth*.05), Math.min(60, innerHeight*.08)]}, 1800);
+    volar({...VISTA, offset:[-Math.min(34, innerWidth*.09), Math.min(60, innerHeight*.08)]}, 1800);
     mapa.once("moveend", () => { nombres(); iniciarEncuentro(); bienvenida(); }); setTimeout(() => { iniciarEncuentro(); bienvenida(); }, 8000);
   });
 }
