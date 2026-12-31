@@ -622,18 +622,27 @@ body.hoja-si #aviso{top:calc(var(--st) + 92px)}
 #ficha .cerrar{position:sticky;top:10px;right:auto;margin:10px 10px -54px auto}
 #ficha .acc{padding-bottom:12px}
 
-/* avenidas: siempre a la vista, a la derecha. La elegida queda pintada con una X; tocarla de nuevo la saca */
+/* avenidas: un botón a la derecha que se despliega y se guarda solo */
 #ctl{right:auto;left:calc(var(--sl) + 10px)}
 #bAyuda{left:calc(var(--sl) + 12px);bottom:calc(var(--piso) + 214px)}
-#avs{left:auto;right:calc(var(--sr) + 10px);bottom:var(--piso);display:block;pointer-events:auto;border-radius:24px;padding:7px 4px 4px;background:var(--v-solido);box-shadow:var(--v-luz),var(--v-sombra)}
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#avs{background:var(--v-velo);-webkit-backdrop-filter:blur(4px) saturate(1.8) brightness(.53);backdrop-filter:blur(4px) saturate(1.8) brightness(.53)}}
-#avs::before{display:block}#avs .tit{display:block;padding:0 11px 3px;font:600 12px var(--fh)}
-#avs .fila{display:flex;flex-direction:column;gap:0;padding:0;overflow:visible;-webkit-mask:none;mask:none}
-#avs .av{width:100%;min-height:40px;padding:6px 12px 6px 11px;background:none;box-shadow:none;border-radius:20px;color:var(--tx)}
-#avs .av svg{display:none;width:13px;height:13px;margin-left:auto;stroke:currentColor;stroke-width:3.4;fill:none}
+#avs{left:auto;right:calc(var(--sr) + 10px);bottom:var(--piso);display:block;padding:0;pointer-events:none}
+#bAvs,#avs.abierta #bAvs{display:flex!important;width:auto;padding:0 16px 0 14px;transition:opacity var(--t1),visibility 0s}#avs.abierta #bAvs span{display:block}
+#avs.abierta #bAvs{opacity:0;visibility:hidden;transition:opacity var(--t1),visibility 0s var(--t1)}
+#bAvs i{width:12px;height:12px;flex:none;background:#12cfe0;box-shadow:0 0 0 1.5px rgba(30,6,8,.3);animation:avcol 9s infinite}
+#bAvs.con i{animation:none;background:var(--c)}
+@keyframes avcol{0%,13%{background:#12cfe0;opacity:1}16.6%{background:#12cfe0;opacity:.25}16.7%{background:#f6bd1c;opacity:.25}20%,30%{background:#f6bd1c;opacity:1}33.3%{background:#f6bd1c;opacity:.25}33.4%{background:#fb4389;opacity:.25}37%,46%{background:#fb4389;opacity:1}50%{background:#fb4389;opacity:.25}50.1%{background:#ee7410;opacity:.25}53%,63%{background:#ee7410;opacity:1}66.6%{background:#ee7410;opacity:.25}66.7%{background:#a383ee;opacity:.25}70%,80%{background:#a383ee;opacity:1}83.3%{background:#a383ee;opacity:.25}83.4%{background:#9bf7a8;opacity:.25}87%,96%{background:#9bf7a8;opacity:1}99.9%{background:#9bf7a8;opacity:.25}100%{background:#12cfe0;opacity:.25}}
+#avs .fila,#avs.abierta .fila{position:absolute;right:0;bottom:0;display:flex;flex-direction:column;gap:0;width:max-content;padding:4px;overflow:hidden;border-radius:24px;-webkit-mask:none;mask:none;background:var(--v-solido);box-shadow:var(--v-luz),var(--v-sombra)}
+#avs .fila{opacity:0;visibility:hidden;pointer-events:none;clip-path:inset(calc(100% - 46px) 0 0 0 round 24px);transform:translateY(6px);transition:clip-path var(--t2) var(--ent),opacity .24s var(--sal),transform var(--t2) var(--ent),visibility 0s var(--t2)}
+#avs.abierta .fila{opacity:1;visibility:visible;pointer-events:auto;clip-path:inset(0 0 0 0 round 24px);transform:none;transition:clip-path .45s var(--ent),opacity var(--t1),transform .45s var(--ent),visibility 0s}
+#avs .av{opacity:0;transform:translateY(10px);transition:opacity var(--t1),transform var(--t2) var(--ent),background-color var(--t1)}
+#avs.abierta .av{opacity:1;transform:none}
+#avs.abierta .av:nth-child(6){transition-delay:.04s,.04s,0s}#avs.abierta .av:nth-child(5){transition-delay:.08s,.08s,0s}#avs.abierta .av:nth-child(4){transition-delay:.12s,.12s,0s}#avs.abierta .av:nth-child(3){transition-delay:.16s,.16s,0s}#avs.abierta .av:nth-child(2){transition-delay:.2s,.2s,0s}#avs.abierta .av:nth-child(1){transition-delay:.24s,.24s,0s}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#avs.abierta .fila{background:var(--v-velo);-webkit-backdrop-filter:blur(4px) saturate(1.8) brightness(.53);backdrop-filter:blur(4px) saturate(1.8) brightness(.53)}}
+#avs .av{width:100%;min-height:42px;padding:6px 14px 6px 12px;background:none;box-shadow:none;border-radius:20px;color:var(--tx)}
+#avs .av svg{display:none;width:13px;height:13px;stroke:currentColor;stroke-width:3.4;fill:none}
 #avs .av[aria-pressed=true]{background:var(--c);color:var(--sobre-ambar);box-shadow:var(--v-gota)}#avs .av[aria-pressed=true] i{display:none}#avs .av[aria-pressed=true] svg{display:block;margin:0 -1px 0 -2px;order:-1}
-@media (max-height:640px){#ctl .bt{height:44px;width:44px}#ctl{padding:3px}#bAyuda{bottom:calc(var(--piso) + 194px);width:50px;height:50px}#avs .av{min-height:36px;padding-top:4px;padding-bottom:4px}#avs .tit{display:none}#avs{padding-top:4px}}
-/* acostado: no hay alto para una columna de seis, van en dos */
+#bAvs{pointer-events:auto}
+@media (max-height:640px){#ctl .bt{height:44px;width:44px}#ctl{padding:3px}#bAyuda{bottom:calc(var(--piso) + 194px);width:50px;height:50px}#avs .av{min-height:38px;padding-top:4px;padding-bottom:4px}}
 @media (max-height:430px){#ctl{bottom:calc(var(--sb) + 8px)}#bAyuda{left:calc(var(--sl) + 70px);bottom:calc(var(--sb) + 8px)}#avs{bottom:calc(var(--sb) + 8px)}
  #hoja,#encuentro,#ruta,#elegir{max-width:none;margin:0;left:calc(var(--sl) + 130px);right:calc(var(--sr) + 158px)}}
 </style>
@@ -691,7 +700,7 @@ body.hoja-si #aviso{top:calc(var(--st) + 92px)}
 </div>
 <button class="bt" id="bAyuda" type="button" aria-label="Necesito ayuda"><b>SOS</b><span>Ayuda</span></button>
 
-<nav id="avs" aria-label="Avenidas"><span class="tit">Avenidas</span><div class="fila"></div></nav>
+<nav id="avs" aria-label="Avenidas"><button id="bAvs" class="vidrio" type="button" aria-expanded="false" aria-label="Avenidas"><i></i><span>Avenidas</span></button><div class="fila"></div></nav>
 <div id="aviso" role="status"></div>
 <div id="tour" hidden></div>
 
@@ -844,6 +853,7 @@ fetch("avenidas.json").then(r => r.json()).then(j => j.features.forEach(f => TRA
 function marcarAvenida(av){
   avActiva = av;
   document.querySelectorAll(".av").forEach(b => b.setAttribute("aria-pressed", b.dataset.osm === (av && av.osm)));
+  $("bAvs").lastElementChild.textContent = av ? av.txt : "Avenidas"; $("bAvs").classList.toggle("con", !!av); $("bAvs").style.setProperty("--c", av ? av.c : "");
   const f = av ? ["==", ["get", "name"], av.osm] : ["==", ["get", "name"], "__nada__"];
   if (!mapa.getLayer("av-linea")) return void mapa.once("styledata", () => marcarAvenida(avActiva));
   mapa.setFilter("av-linea", f); mapa.setFilter("av-brillo", f);
@@ -856,9 +866,17 @@ function marcarAvenida(av){
 AVENIDAS.forEach(av => {
   const b = document.createElement("button"); b.type = "button"; b.className = "av"; b.dataset.osm = av.osm; b.style.setProperty("--c", av.c);
   b.innerHTML = `<i></i>${esc(av.txt)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`; b.setAttribute("aria-pressed", "false");
-  b.onclick = () => marcarAvenida(avActiva === av ? null : av);
+  b.onclick = () => { marcarAvenida(avActiva === av ? null : av); verAvs(true); };
   $("avs").lastElementChild.appendChild(b);
 });
+/* el botón se despliega y se guarda solo: a los 6 s sin usarlo, o apenas movés el mapa */
+function verAvs(si){
+  clearTimeout(verAvs.t); $("avs").classList.toggle("abierta", si); $("bAvs").setAttribute("aria-expanded", si);
+  if (si) verAvs.t = setTimeout(() => verAvs(false), 6000);
+}
+$("bAvs").onclick = () => { verAvs(true); document.querySelector(".av").focus({preventScroll:true}); };
+$("avs").addEventListener("pointerdown", () => { if ($("avs").classList.contains("abierta")) verAvs(true); });
+["dragstart", "zoomstart", "rotatestart", "pitchstart", "click"].forEach(q => mapa.on(q, e => { if (e.originalEvent) verAvs(false); }));
 /* los controles flotan justo arriba de lo que haya abajo (hoja, punto de encuentro o ruta) */
 const piso = () => { const y = Math.min(...["hoja", "encuentro", "ruta", "elegir"].map(i => $(i)).filter(e => e.offsetHeight && !$("hoja").classList.contains("abierta")).map(e => e.id === "hoja" ? innerHeight - $("tir").offsetHeight + 6 - parseInt(getComputedStyle($("cuerpo")).paddingBottom) : e.offsetTop));
   if (isFinite(y)) document.documentElement.style.setProperty("--piso", Math.round(innerHeight - y + 10) + "px"); };
@@ -904,7 +922,7 @@ const pisa = (a, b) => Math.max(0, Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math
 function acomodar(){
   const z = mapa.getZoom(); $("map").classList.toggle("medio", z < 15.6);
   const m = $("map").getBoundingClientRect(), W = m.width, H = m.height;
-  const tapado = [...document.querySelectorAll("#cab,#ctl,#bAyuda,#avs,#hoja:not(.abierta)")].map(e => { const q = e.getBoundingClientRect(); return {x:q.left - m.left + q.width / 2, y:q.top - m.top + q.height / 2, w:q.width, h:q.height}; });
+  const tapado = [...document.querySelectorAll("#cab,#ctl,#bAyuda,#bAvs,#hoja:not(.abierta)")].map(e => { const q = e.getBoundingClientRect(); return {x:q.left - m.left + q.width / 2, y:q.top - m.top + q.height / 2, w:q.width, h:q.height}; });
   const cajas = conMarca().map(p => {
     const el = p.marca.getElement(), l = el.querySelector(".logo"), t = l || el.querySelector(".pin"), q = mapa.project([p.lng, p.lat]);
     return t && {p, l, w:t.offsetWidth + 4, h:t.offsetHeight + (l ? 4 : 10), x:q.x, y:q.y - (l ? el.offsetHeight / 2 : el.offsetHeight - t.offsetHeight / 2)};
