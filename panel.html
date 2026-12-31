@@ -44,6 +44,8 @@ textarea{min-height:70px;resize:vertical}
 #lista div{flex:1;min-width:0}#lista b,#lista small{display:block;overflow:hidden;text-overflow:ellipsis}#lista small{color:var(--g);font-size:13px}
 #lista button{min-height:42px;padding:6px 12px;font-size:14px}
 #lista .no{opacity:.5}
+.sal{border:1px solid var(--l);border-radius:12px;padding:10px 12px;margin-bottom:8px}.sal summary{cursor:pointer}.sal summary b{font-size:19px;color:var(--r)}.sal small,.ay small{display:block;color:var(--g);font-size:13px}
+.sal ul{list-style:none;margin:8px 0 0;padding:0}.sal li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--l);padding:7px 0;margin:0}.sal li span{overflow-wrap:anywhere}.ay{border-top:1px solid var(--l);padding:8px 0}
 #foto-v{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:8px}
 #pie{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--l);padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);z-index:5}
 #pie div{max-width:612px;margin:0 auto;display:flex;gap:8px}#pie button{flex:1}
@@ -73,6 +75,13 @@ ol{padding-left:20px;margin:8px 0}li{margin-bottom:6px}
     <h2>Entrar</h2>
     <form id="fClave"><label for="clave">Clave</label><input id="clave" type="password" autocomplete="current-password" required>
     <button class="ancho" style="margin-top:12px">Entrar</button></form>
+  </section>
+
+  <section class="caja" id="sReg" hidden>
+    <h2>Quiénes llegaron</h2>
+    <div id="reg"><p>Mirá cuántos llegaron a cada salida y quién pidió ayuda.</p></div>
+    <button class="ancho" type="button" id="bReg">Ver ahora</button>
+    <p style="margin:10px 0 0"><a id="aReg" target="_blank" rel="noopener" hidden>Abrir la planilla privada con todo</a></p>
   </section>
 
   <section class="caja" id="sLista" hidden>
@@ -142,7 +151,7 @@ $("fClave").onsubmit = async e => {
 };
 
 function ver(){
-  $("form").hidden = true; $("sLista").hidden = false; $("pie").hidden = false; $("nuevo").hidden = false; $("volver").hidden = $("guardar").hidden = true; pintar();
+  $("form").hidden = true; $("sLista").hidden = false; $("sReg").hidden = !url; $("pie").hidden = false; $("nuevo").hidden = false; $("volver").hidden = $("guardar").hidden = true; pintar();
 }
 function pintar(){
   const q = $("buscar").value.toLowerCase();
@@ -152,6 +161,20 @@ function pintar(){
     <div><b>${esc(l.nombre)}</b><small>${Datos.ubicacion(l.ubicacion) ? "" : "⚠️ sin ubicación · "}${/^no$/i.test(l.visible) ? "oculto · " : ""}${esc(l.beneficio || cat(l.categoria).nombre)}</small></div>
     <button class="sec" type="button" data-i="${i}">Editar</button></li>`).join("") || "<li>No hay lugares.</li>";
 }
+/* Llegadas y pedidos de ayuda: solo con tu clave */
+$("bReg").onclick = async () => {
+  const b = $("bReg"); b.disabled = true; b.textContent = "Buscando…";
+  try {
+    const d = await Datos.enviar(url, {accion:"registro", clave}), sal = {};
+    d.llegadas.forEach(l => (sal[l.punto] = sal[l.punto] || {t:l.salida, f:l.fecha, g:[]}).g.push(l));
+    const fecha = f => { const m = String(f).match(/^\d+-(\d+)-(\d+) (\d+:\d+)/); return m ? `${+m[2]}/${+m[1]} ${m[3]}` : f; };
+    const salidas = Object.values(sal).sort((a, b) => a.f < b.f ? 1 : -1).slice(0, 8);
+    $("reg").innerHTML = (salidas.map((x, i) => `<details class="sal" ${i ? "" : "open"}><summary><b>${x.g.reduce((n, l) => n + (+l.cuantos || 0), 0)} personas</b> en ${x.g.length} grupo${x.g.length === 1 ? "" : "s"}<small>${esc(fecha(x.f))} · ${esc(x.t)}</small></summary><ul>${x.g.map(l => `<li><span>${esc(l.grupo)}</span><b>${esc(l.cuantos)}</b></li>`).join("")}</ul></details>`).join("") || "<p>Todavía no llegó nadie.</p>")
+      + `<h2 style="margin-top:16px">Pedidos de ayuda</h2>` + (d.ayuda.slice(-15).reverse().map(a => `<div class="ay"><b>${esc(a.nombre)}</b> · ${esc(a.motivo)}<small>${esc(fecha(a.fecha))}${a.coordinador ? " · avisó a " + esc(a.coordinador) : ""}${/^-?[\d.]+, -?[\d.]+$/.test(a.ubicacion) ? ` · <a href="https://www.google.com/maps?q=${a.ubicacion.replace(" ", "")}" target="_blank" rel="noopener">ver dónde</a>` : ""}</small></div>`).join("") || "<p>Nadie pidió ayuda.</p>");
+    if (/^https:\/\/docs\.google\.com\//.test(d.planilla || "")){ $("aReg").href = d.planilla; $("aReg").hidden = false; }
+  } catch(e) { aviso(/desconocida/.test(e.message) ? "Falta pegar el código nuevo en Google." : e.message, true); }
+  b.disabled = false; b.textContent = "Actualizar";
+};
 $("buscar").oninput = pintar;
 $("lista").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) abrir(lugares[+b.dataset.i]); };
 $("nuevo").onclick = () => abrir(null);
@@ -173,7 +196,7 @@ function abrir(l){
   elegirIcono(i); if (!iconos.some(x => x.icono === i)) $("otro").value = i;
   $("foto-v").hidden = !(l && Datos.fotoOk(l.foto)); if (!$("foto-v").hidden) $("foto-v").src = l.foto;
   $("borrar").hidden = !l; $("borrar").textContent = "Borrar lugar";
-  $("sLista").hidden = true; $("form").hidden = false; $("nuevo").hidden = true; $("volver").hidden = $("guardar").hidden = false;
+  $("sLista").hidden = $("sReg").hidden = true; $("form").hidden = false; $("nuevo").hidden = true; $("volver").hidden = $("guardar").hidden = false;
   scrollTo(0, 0); crearMapa();
   const u = l && Datos.ubicacion(l.ubicacion); pos = null;
   if (u) marcar(u.lat, u.lng, true); else { if (pin) pin.remove(); $("donde").textContent = "Todavía no marcaste el lugar."; mapa && mapa.jumpTo({center:[-48.633, -26.9895], zoom:14}); }

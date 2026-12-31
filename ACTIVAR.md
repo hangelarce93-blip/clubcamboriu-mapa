@@ -13,4 +13,14 @@ Listo: `panel.html` te pide la clave y guarda con un toque.
 
 - La clave queda solo en tu proyecto de Google. No la escribas en la planilla ni en GitHub.
 - Para cambiar la clave: editá el código y después **Implementar** → **Administrar implementaciones** → lápiz → Versión: **Nueva versión**. La URL no cambia.
-- Para que otro coordinador solo pueda marcar el punto, poné otra clave en `CLAVE_COORDINADORES`.
+- El código general de los coordinadores va en `CLAVE_COORDINADORES` (8 o más). Solo permite marcar el punto de encuentro.
+
+## Ya lo tenías activado: pasar a la versión nueva ("Ya llegué" y pedidos de ayuda)
+
+1. Entrá a https://script.google.com y abrí tu proyecto del mapa.
+2. Borrá todo y pegá el contenido nuevo de [`google/Codigo.gs`](google/Codigo.gs).
+3. Poné tu clave en `CLAVE` y el código general en `CLAVE_COORDINADORES`, siempre entre comillas. Guardá con Ctrl+S.
+4. Elegí la función **autorizar** y tocá **Ejecutar**. Se crea sola la planilla privada "Mapa Club Camboriú · Registro (privado)" en tu Drive. No la compartas.
+5. **Implementar** → **Administrar implementaciones** → lápiz → Versión: **Nueva versión** → **Implementar**. No hagas una implementación nueva: así la URL no cambia.
+
+"Ya llegué" aparece solo en el mapa cuando hay un punto marcado. Los totales se ven en `panel.html`, con tu clave.

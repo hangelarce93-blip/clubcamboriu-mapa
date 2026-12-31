@@ -181,6 +181,16 @@ body.con-punto #aviso{bottom:calc(var(--sb) + 172px)}
 #ruta .ha{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 #ruta.llego{background:linear-gradient(120deg,var(--g2),var(--g1))}
 #rFin{border:0;border-radius:12px;background:#fff;color:#b45200;font:800 13px var(--fh);padding:10px 14px;min-height:44px}
+#ctl #bAyuda{background:#c4121f;color:#fff;border:2px solid #fff;flex-direction:column;gap:0;line-height:1}
+#bAyuda b{font:800 12.5px var(--fh)}#bAyuda span{font:700 9.5px var(--fh);margin-top:2px}
+#ctl #bAyuda{display:flex;align-items:center;justify-content:center}
+.dest{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:16px;padding:12px;margin-bottom:10px}
+.dest b{font:800 16px var(--fh);display:block}.dest small{display:block;color:var(--am);font:700 12.5px var(--fh)}.dest .dir{user-select:all;display:block;margin:6px 0 0;font-size:14.5px;color:var(--tx)}
+.dest .acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dest .bb{min-width:96px;padding:11px 8px}
+.tels{display:flex;gap:8px;margin:14px 0 8px}.tels a{flex:1;text-align:center;border:1.5px solid #ff8d80;color:#ffb3a9;border-radius:14px;padding:10px 6px;text-decoration:none;font:700 12.5px var(--fh)}.tels a b{display:block;font-size:20px;color:#fff}
+#modal .bb.ancho[aria-disabled=true]{opacity:.5;pointer-events:none}
+.cuantos{display:flex;gap:8px;margin-bottom:12px}.cuantos .bb{flex:none;min-width:56px;font-size:22px}#modal .cuantos input{text-align:center;font-size:20px;margin:0}
+.nota{font-size:12.5px!important;margin:8px 0 0!important}
 /* modal coordinador / guía */
 #modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;padding:10px}
 #modal.ver{display:flex}
@@ -216,7 +226,7 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
 .caja label{display:block;font:700 11px var(--fh);letter-spacing:.6px;text-transform:uppercase;color:var(--tx3);margin:10px 0 4px}
 .caja input,.caja select{width:100%;border-radius:12px;border:1px solid var(--line);background:#2a1315;color:var(--tx);font:16px var(--ft);padding:11px 12px}
 #bCoord{width:100%;margin-top:12px}
-#bCoord[hidden]{display:none}
+#bCoord[hidden],#bGrupo[hidden]{display:none}
 @media (max-width:360px){#hoja .pill,#hoja .tot{font-size:12px}#hoja .pill{padding:6px 9px}#demo{font-size:9px}}
 @media (max-height:430px){#hoja,#encuentro,#ruta,#elegir{max-width:calc(100% - 330px)}#avs,#ctl{top:calc(var(--st) + 88px);gap:4px}.av{min-height:34px;padding:5px 11px}.bt{width:42px;height:42px}#ficha{max-height:calc(100% - 16px);overflow-y:auto}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -243,6 +253,7 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
   <button class="bt vidrio" id="bYo" type="button" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
   <button class="bt vidrio" id="bTodo" type="button" aria-label="Ver todos los lugares"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.5"/></svg></button>
   <button class="bt vidrio on" id="b3d" type="button" aria-label="Vista 3D"><b>3D</b></button>
+  <button class="bt" id="bAyuda" type="button" aria-label="Necesito ayuda"><b>SOS</b><span>Ayuda</span></button>
   <button class="bt vidrio" id="bGuia" type="button" aria-label="Cómo orientarte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg></button>
 </div>
 
@@ -261,7 +272,8 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
     <div id="chips"></div>
     <h4 id="tLista">Lugares</h4>
     <ul id="lista"></ul>
-    <button class="bb sec" type="button" id="bCoord" hidden>🚩 Soy administrador: marcar punto de encuentro</button>
+    <a class="bb wa ancho" id="bGrupo" target="_blank" rel="noopener" hidden>💬 Sumate al grupo de WhatsApp</a>
+    <button class="bb sec ancho" type="button" id="bCoord">🚩 Soy coordinador: marcar punto de encuentro</button>
     <div id="pie"><img src="img/logo.png" alt=""><span>Mostrá tu pulsera <b>Club Camboriú</b> en los lugares asociados<br><a id="ig" target="_blank" rel="noopener" style="color:var(--am)"></a></span></div>
   </div>
 </section>
@@ -547,14 +559,108 @@ function escribirA(p, c){
 function elegirCoordinador(p){
   if (!COORDS.length) return escribirA(p);
   const ult = pref("coordinador");                 // recuerda a quién eligió la última vez
-  $("mCaja").innerHTML = `<h3>¿A quién le escribís?</h3><p>Elegí a tu coordinador para <b>${esc(p.nombre)}</b>. Con tu entrada te llevás la pulsera del Club.</p>` +
+  const buscar = COORDS.length > 6 ? `<input id="qCoord" type="search" placeholder="Buscar coordinador" aria-label="Buscar coordinador" style="margin-bottom:10px">` : "";
+  $("mCaja").innerHTML = `<h3>¿A quién le escribís?</h3><p>Elegí a tu coordinador para <b>${esc(p.nombre)}</b>. Con tu entrada te llevás la pulsera del Club.</p>` + buscar +
     COORDS.map((c, i) => `<button class="coord ${c.nombre === ult ? "elegido" : ""}" type="button" data-i="${i}"><span class="av2">${esc(c.nombre.trim().charAt(0).toUpperCase())}</span><span><b>${esc(c.nombre)}</b><small>${c.nombre === ult ? "Tu coordinador" : "Coordinador Club Camboriú"}</small></span></button>`).join("") +
     `<button class="bb sec ancho" type="button" id="mCerrar">Cancelar</button>`;
   $("modal").classList.add("ver"); $("mCerrar").onclick = cerrarModal;
+  if (buscar) $("qCoord").oninput = () => { const q = sinAcento($("qCoord").value); $("mCaja").querySelectorAll(".coord").forEach(b => b.style.display = sinAcento(COORDS[+b.dataset.i].nombre).includes(q) ? "" : "none"); };
   $("mCaja").querySelectorAll(".coord").forEach(b => b.onclick = () => { const c = COORDS[+b.dataset.i]; pref("coordinador", c.nombre); cerrarModal(); escribirA(p, c); });
 }
 function cerrarModal(){ $("modal").classList.remove("ver"); }
 $("modal").onclick = e => { if (e.target === $("modal")) cerrarModal(); };
+
+/* ---------------- Necesito ayuda ---------------- */
+const soloNumeros = t => String(t || "").replace(/\D/g, "");
+/* Quién atiende: el coordinador que marcó el punto de encuentro. Si no hay punto o no tiene número cargado, el primero de la hoja */
+function deGuardia(){
+  const p = Object.values(encuentros).filter(valido).sort((a, b) => b.ts - a.ts)[0];
+  return (p && COORDS.find(c => sinAcento(c.nombre) === sinAcento(p.nombre))) || COORDS[0] || null;
+}
+/* Las fiestas de esta noche, también las que ya empezaron hace menos de 6 horas */
+function fiestasDeHoy(){
+  const ahora = new Date(), r = [];
+  AGENDA.forEach(s => { for (let d = -1; d < 2; d++){
+    const f = new Date(ahora); f.setHours(0, 0, 0, 0); f.setDate(f.getDate() + d); if (f.getDay() !== s.dia || f < fiestasDesde()) continue;
+    const [h, m] = (s.hora || "23:59").split(":"); if (s.hora && trasnoche(s)) f.setDate(f.getDate() + 1); f.setHours(+h, +m, 0, 0);
+    const falta = (f - ahora) / 36e5; if (falta > -6 && falta < 16) r.push({s, f});
+  } });
+  return r.sort((a, b) => a.f - b.f);
+}
+const direccion = p => [p.nombre, ...String(p.info || "").split("·").map(t => t.trim())].filter((t, i, l) => t && !(i === 0 && l[1] && /[a-z]/i.test(l[1]) && sinAcento(l[1]).startsWith(sinAcento(p.nombre).slice(0, 5)))).join(", ") + ", Balneário Camboriú";
+const linkUber = p => `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=${p.lat}&dropoff[longitude]=${p.lng}&dropoff[nickname]=${encodeURIComponent(p.nombre)}&dropoff[formatted_address]=${encodeURIComponent(direccion(p))}`;
+function abrirAyuda(){
+  cerrarFicha(); abrirHoja(false);
+  $("mCaja").innerHTML = `<h3>¿Qué te pasó?</h3><p>Te decimos cómo seguir y le avisás a un coordinador.</p>
+    ${[["bus", "🚌", "Perdí el bus", "Cómo llegar por tu cuenta"], ["perdido", "🧭", "Estoy perdido", "Mandá dónde estás"], ["otra", "💬", "Otra cosa", "Escribile a un coordinador"]].map(([k, i, t, s]) => `<button class="coord" type="button" data-k="${k}"><span class="av2">${i}</span><span><b>${t}</b><small>${s}</small></span></button>`).join("")}
+    <div class="tels"><a href="tel:192"><b>192</b>Ambulancia</a><a href="tel:190"><b>190</b>Policía</a></div>
+    <p class="nota">Si es una emergencia de verdad, llamá primero a estos números. Son gratis.</p>
+    <button class="bb sec ancho" type="button" id="mCerrar">Cancelar</button>`;
+  $("modal").classList.add("ver"); $("mCerrar").onclick = cerrarModal;
+  $("mCaja").querySelectorAll(".coord").forEach(b => b.onclick = () => pedirAyuda(b.dataset.k));
+}
+$("bAyuda").onclick = abrirAyuda;
+function destinosHtml(){
+  const hoy = fiestasDeHoy(); if (!hoy.length) return `<p>Hoy no hay una fiesta cargada. Escribile a tu coordinador y te dice a dónde ir.</p>`;
+  const h = new Date().getHours(), deDia = h >= 6 && h < 22;
+  return hoy.map(({s}) => { const p = PUNTOS[lugarDe(s)];
+    return `<div class="dest"><small>${s.hora ? esc(s.hora) + " hs" : "Hoy"}</small><b>${esc(s.nombre)}</b>${p ? `<span class="dir">${esc(direccion(p))}</span>
+      <div class="acc"><a class="bb pri" href="${esc(linkUber(p))}" target="_blank" rel="noopener">Pedir Uber</a><a class="bb sec" href="${comoLlegar(p).replace("walking", "driving")}" target="_blank" rel="noopener">Google Maps</a><button class="bb sec" type="button" data-copiar="${esc(direccion(p))}">Copiar</button></div>`
+      : `<span class="dir">${s.lugar ? esc(s.lugar) + ". " : ""}Preguntale al coordinador la dirección exacta.</span>`}</div>`; }).join("") +
+    (deDia ? `<p>🚌 <b>BC Bus</b> es gratis. La línea Violeta une Barra Sul con Praia dos Amores, cada 30 minutos aproximadamente. Confirmá la parada con el chofer.</p>` : `<p>A esta hora puede que no haya BC Bus: lo más seguro es un Uber.</p>`);
+}
+function pedirAyuda(k){
+  const motivo = {bus:"Perdí el bus", perdido:"Estoy perdido", otra:"Necesito ayuda"}[k], c = deGuardia(), tel = soloNumeros((c || {}).whatsapp || AJ.whatsapp);
+  let pos = null, anotado = false;
+  $("mCaja").innerHTML = `<h3>${motivo}</h3>${k === "bus" ? destinosHtml() : ""}
+    <p style="margin-top:12px">${k === "bus" ? "Y avisale" : "Avisale"} a <b>${esc(c ? c.nombre : "un coordinador")}</b>. Le llega tu nombre y dónde estás.</p>
+    <label for="aNom">Tu nombre</label><input id="aNom" maxlength="40" autocomplete="name" value="${esc(pref("minombre") || "")}">
+    <button class="bb sec ancho" type="button" id="aUbi">📍 Agregar mi ubicación</button>
+    <a class="bb wa ancho" id="aWa" target="_blank" rel="noopener">Avisar por WhatsApp</a>
+    <button class="bb sec ancho" type="button" id="mCerrar">Volver</button>
+    ${conLlegadas ? `<p class="nota">El Club guarda este aviso para poder ayudarte.</p>` : ""}`;
+  const armar = () => { const n = $("aNom").value.trim();
+    $("aWa").href = `https://wa.me/${tel}?text=${encodeURIComponent(`🆘 ${motivo}${n ? "\nSoy " + n : ""}${pos ? `\nEstoy acá: https://www.google.com/maps?q=${pos.lat},${pos.lng}` : ""}`)}`; };
+  armar(); $("aNom").oninput = armar; $("mCerrar").onclick = abrirAyuda; $("modal").classList.add("ver"); $("mCaja").scrollTop = 0;
+  $("aUbi").onclick = () => {
+    if (!navigator.geolocation) return aviso("Este celular no comparte la ubicación.", true);
+    $("aUbi").textContent = "Buscando dónde estás…";
+    navigator.geolocation.getCurrentPosition(p => { pos = {lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6)}; if ($("aUbi")){ $("aUbi").textContent = "✓ Ubicación agregada"; armar(); } },
+      () => { if ($("aUbi")) $("aUbi").textContent = "📍 Agregar mi ubicación"; aviso("No pudimos ubicarte. Podés avisar igual y contar qué ves cerca.", true, 5000); }, {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
+  };
+  $("aWa").onclick = () => {
+    const nombre = $("aNom").value.trim(); if (nombre) pref("minombre", nombre);
+    if (conLlegadas && !anotado){ anotado = true; Datos.enviar(AJ.panel_url, {accion:"ayuda", nombre, motivo, coordinador:c ? c.nombre : "", ...(pos || {})}).catch(() => { anotado = false; }); }
+  };
+  $("mCaja").querySelectorAll("[data-copiar]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "✓ Copiado"; } catch(e) { aviso("Mantené apretada la dirección para copiarla.", true, 4000); } });
+}
+
+/* ---------------- Ya llegué ---------------- */
+let conLlegadas = false;                           // se prende solo cuando el código de Google es la versión nueva
+async function verLlegadas(){
+  if (!enVivo()) return;
+  try { conLlegadas = (await (await fetch(AJ.panel_url)).json()).version >= 2; if (conLlegadas) pintarEncuentros(); } catch(e) {}
+}
+const llegada = e => { try { const l = JSON.parse(pref("llegue") || "{}"); return l.ts === e.ts ? l.cuantos : 0; } catch(x) { return 0; } };
+function marcarLlegada(id, e){
+  let cel = pref("celular"); if (!cel){ cel = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); pref("celular", cel); }
+  let n = llegada(e) || 1;
+  $("mCaja").innerHTML = `<h3>¡Ya llegué!</h3><p>Punto de encuentro de <b>${esc(e.nombre)}</b>. Marcalo cuando ya estés ahí, una sola vez por grupo.</p>
+    <label for="gNom">Nombre del grupo</label><input id="gNom" maxlength="40" placeholder="Ej: Los pibes de Posadas" value="${esc(pref("grupo") || "")}">
+    <label for="gCuantos">¿Cuántos son?</label><div class="cuantos"><button class="bb sec" type="button" data-d="-1" aria-label="Uno menos">−</button><input id="gCuantos" type="number" inputmode="numeric" min="1" max="60" value="${n}"><button class="bb sec" type="button" data-d="1" aria-label="Uno más">+</button></div>
+    <button class="bb pri ancho" type="button" id="gOk">Avisar que llegamos</button><button class="bb sec ancho" type="button" id="mCerrar">Cancelar</button>
+    <p class="nota">Solo lo ve la organización.</p>`;
+  $("modal").classList.add("ver"); $("mCerrar").onclick = cerrarModal;
+  $("mCaja").querySelectorAll("[data-d]").forEach(b => b.onclick = () => $("gCuantos").value = Math.max(1, Math.min(60, (+$("gCuantos").value || 0) + +b.dataset.d)));
+  $("gOk").onclick = async () => {
+    const grupo = $("gNom").value.trim(), cuantos = Math.round(+$("gCuantos").value), b = $("gOk");
+    if (!grupo) return aviso("Escribí el nombre del grupo.", true);
+    if (!(cuantos >= 1 && cuantos <= 60)) return aviso("Poné cuántos son, de 1 a 60.", true);
+    b.disabled = true; b.textContent = "Avisando…";
+    try { await Datos.enviar(AJ.panel_url, {accion:"llegue", punto:id, grupo, cuantos, celular:cel}); pref("grupo", grupo); pref("llegue", JSON.stringify({ts:e.ts, cuantos})); cerrarModal(); pintarEncuentros(); aviso(`¡Listo, ${grupo}! Ya saben que llegaron.`, false, 4000); }
+    catch(err) { aviso(err.message, true, 4500); b.disabled = false; b.textContent = "Avisar que llegamos"; }
+  };
+}
 
 /* ---------------- Guía para orientarse ---------------- */
 $("bGuia").onclick = () => {
@@ -574,9 +680,10 @@ $("bGuia").onclick = () => {
    Sin hora cargada cuenta hasta el final de esa noche. */
 const NOMBRE_DIA = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const trasnoche = s => !s.hora || +s.hora.split(":")[0] < 6;
+const fiestasDesde = () => { const m = String(AJ.fiestas_desde || "").match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/); return m ? new Date(+m[3], m[2] - 1, +m[1]) : 0; };
 function semana(){
   const ahora = new Date(), base = new Date(ahora); base.setHours(0, 0, 0, 0);
-  const m = String(AJ.fiestas_desde || "").match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/), desde = m ? new Date(+m[3], m[2] - 1, +m[1]) : 0;   // antes de esa fecha no se anuncia nada
+  const desde = fiestasDesde();   // antes de esa fecha no se anuncia nada
   return AGENDA.map(s => { for (let d = -1; d < (desde > base ? 60 : 8); d++){
     const dia = new Date(base); dia.setDate(dia.getDate() + d); if (dia.getDay() !== s.dia || dia < desde) continue;
     const f = new Date(dia), [h, m] = (s.hora || "6:00").split(":"); if (trasnoche(s)) f.setDate(f.getDate() + 1); f.setHours(+h, +m, 0, 0);
@@ -743,6 +850,7 @@ function aplicar(d){
   AGENDA = ag.map(f => ({nombre:f.fiesta, dia:DIAS.indexOf(sinAcento(f.dia)), hora:/^\d{1,2}:\d{2}$/.test(f.hora || "") ? f.hora : "", lugar:f.lugar || "", detalle:f.detalle || "", v:f.visible})).filter(f => f.nombre && f.dia >= 0 && !/^no$/i.test(f.v || ""));
   COORDS = co.filter(c => c.nombre && String(c.whatsapp || "").replace(/\D/g, "").length >= 10);
   AJ = Datos.ajustes(aj);
+  $("bGrupo").hidden = !/^https:\/\/chat\.whatsapp\.com\/[\w?=&-]+$/.test(AJ.grupo_url || ""); if (!$("bGrupo").hidden) $("bGrupo").href = AJ.grupo_url;
   $("demo").textContent = AJ.cartel || "";
   if (AJ.titulo) $("iTit").textContent = AJ.titulo; if (AJ.lema) $("iLema").textContent = AJ.lema; if (AJ.subtitulo) $("iSub").textContent = AJ.subtitulo;
   if (/^[\w.]+$/.test(AJ.instagram || "")){ $("ig").textContent = "@" + AJ.instagram; $("ig").href = "https://www.instagram.com/" + AJ.instagram; }
@@ -810,14 +918,15 @@ function pintarEncuentros(){
   const caja = $("encuentro"); caja.hidden = !lista.length || !$("ruta").hidden;
   document.body.classList.toggle("con-punto", lista.length > 0);
   if (!lista.length) return;
-  const [, e] = lista[0];
+  const [idPunto, e] = lista[0];
   const html = `<div class="tx"><small>🚩 Punto de encuentro · ${hace(e.ts)}${sinConexion ? " · sin conexión" : ""}</small>
     <b>${esc(e.nombre)}${e.nota ? ": " + esc(e.nota) : ""}</b>
     <span>${yo ? fmt(dist(yo, e)) + " · " + aPie(dist(yo, e)) + " a pie · " : ""}visible hasta las ${hhmm(e.vence)}${lista.length > 1 ? ` · +${lista.length - 1} punto(s) más en el mapa` : ""}</span></div>
-    <button type="button">Ir</button>`;
+    ${conLlegadas ? `<button type="button" class="ya">${llegada(e) ? "✓ " + llegada(e) : "Ya llegué"}</button>` : ""}<button type="button" class="ir">Ir</button>`;
   if (html !== caja.dataset.h){ caja.dataset.h = html; caja.innerHTML = html; }   // solo redibuja si cambió
   caja.querySelector(".tx").onclick = () => volarA(e);
-  caja.querySelector("button").onclick = () => { caja.hidden = true; irA({nombre:"encuentro con " + e.nombre, lat:e.lat, lng:e.lng}); };
+  if (caja.querySelector(".ya")) caja.querySelector(".ya").onclick = () => marcarLlegada(idPunto, e);
+  caja.querySelector(".ir").onclick = () => { caja.hidden = true; irA({nombre:"encuentro con " + e.nombre, lat:e.lat, lng:e.lng}); };
 }
 function volarA(e){ if (e) mapa.flyTo({center:[e.lng, e.lat], zoom:17, pitch:en3d ? 55 : 0, duration:1600, essential:true}); }
 
@@ -841,11 +950,11 @@ async function leer(){
   } catch(e) { sinConexion = true; recibir({...(enVivo() ? {} : guardados()), ...encuentros, ...delLink()}); }
 }
 async function iniciarEncuentro(){
-  if (iniciado) return; iniciado = true;
+  if (iniciado) return; iniciado = true; verLlegadas();
   await leer(); setInterval(leer, 10000);
   document.addEventListener("visibilitychange", leer);
   setInterval(pintarEncuentros, 30000);
-  if (new URLSearchParams(location.search).has("coord")){ $("bCoord").hidden = false; panelCoord(); }   // solo con el link del coordinador
+  if (new URLSearchParams(location.search).has("coord")) panelCoord();   // solo con el link del coordinador
 }
 
 /* ---- coordinador ---- */
@@ -864,10 +973,10 @@ function panelCoord(){
   const fijos = PUNTOS.map((p, i) => `<option value="${i}">${esc(p.nombre)}</option>`).join("");
   const mio = encuentros[slug(borrador.nombre)];
   $("mCaja").innerHTML = `<h3>🚩 Marcar punto de encuentro</h3><p>${enVivo() ? "Lo ven al instante todos los que tengan el mapa abierto." : "Después de marcar, mandá el link al grupo por WhatsApp."}</p>
-    <label for="cNom">Tu nombre</label><input id="cNom" maxlength="30" autocomplete="name" value="${esc(borrador.nombre)}">
+    <label for="cNom">Tu nombre</label><input id="cNom" maxlength="30" autocomplete="name" list="cNoms" value="${esc(borrador.nombre)}"><datalist id="cNoms">${COORDS.map(c => `<option value="${esc(c.nombre)}">`).join("")}</datalist>
     <label for="cNota">Mensaje para el grupo</label><input id="cNota" maxlength="80" placeholder="Ej: salimos 22:30, busquen la bandera" value="${esc(borrador.nota)}">
     <label for="cHoras">Visible durante</label><select id="cHoras">${["1","2","4","8"].map(h => `<option value="${h}" ${h === borrador.horas ? "selected" : ""}>${h} h</option>`).join("")}</select>
-    ${enVivo() ? `<label for="cClave">Código del administrador</label><input id="cClave" type="password" autocomplete="current-password" value="${esc(borrador.clave)}">` : ""}
+    ${enVivo() ? `<label for="cClave">Código de coordinador</label><input id="cClave" type="password" autocomplete="current-password" value="${esc(borrador.clave)}">` : ""}
     <button class="bb pri ancho" type="button" id="cAca">📍 Estoy acá (usar mi ubicación)</button>
     <button class="bb sec ancho" type="button" id="cMapa">👆 Elegir tocando el mapa</button>
     <label for="cFijo">O elegir un lugar</label><select id="cFijo"><option value="">—</option>${fijos}</select>
@@ -878,7 +987,7 @@ function panelCoord(){
   const tomar = () => {
     borrador = {nombre:$("cNom").value.trim(), nota:$("cNota").value.trim(), horas:$("cHoras").value, clave:$("cClave") ? $("cClave").value : ""};
     if (!borrador.nombre){ aviso("Escribí tu nombre.", true); return false; }
-    if (enVivo() && !borrador.clave){ aviso("Escribí el código del administrador.", true); return false; }
+    if (enVivo() && !borrador.clave){ aviso("Escribí el código de coordinador.", true); return false; }
     pref("nombre", borrador.nombre); return true;
   };
   $("cAca").onclick = () => {

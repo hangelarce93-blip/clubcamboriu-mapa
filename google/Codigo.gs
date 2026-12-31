@@ -2,19 +2,21 @@
    1) Cambiá la CLAVE.  2) Implementar > Nueva implementación > Aplicación web
       (Ejecutar como: Yo · Quién tiene acceso: Cualquier persona).
    3) Pegá la URL que termina en /exec en la hoja Ajustes, fila panel_url. */
-const CLAVE = "CAMBIAR";            // tu clave: 8 caracteres o más
-const CLAVE_COORDINADORES = "";     // opcional: otra clave que solo permite marcar el punto de encuentro
+const CLAVE = "CAMBIAR";            // TU clave: 8 caracteres o más. No se la pases a nadie
+const CLAVE_COORDINADORES = "";     // el código general de los coordinadores (8 o más): solo permite marcar el punto de encuentro
 
 const PLANILLA = "17Hp-bz3O7dcwHQM5Huu56IZsSxCaHf9vVAIvOE6-RkE";
 const CARPETA_FOTOS = "Mapa Club Camboriú · Fotos";
 
-function doGet() { return salida({ok: true, listo: CLAVE.length >= 8}); }
+function doGet() { return salida({ok: true, listo: CLAVE.length >= 8, version: 2}); }
 
 function doPost(e) {
   const candado = LockService.getScriptLock();
   try {
     const d = JSON.parse(e.postData.contents);
     if (CLAVE.length < 8) throw new Error("Falta poner la clave en el código (8 caracteres o más).");
+    if (d.accion === "llegue") return salida(anotarLlegada(d, candado));      // estas dos las usa la gente, sin clave
+    if (d.accion === "ayuda") return salida(anotarAyuda(d, candado));
     const total = d.clave === CLAVE;
     const coord = total || (CLAVE_COORDINADORES.length >= 8 && d.clave === CLAVE_COORDINADORES);
     if (!coord) { Utilities.sleep(1500); throw new Error("Clave incorrecta."); }
@@ -23,6 +25,7 @@ function doPost(e) {
     if (d.accion === "quitarPunto") return salida(borrarFila("Encuentro", d.id));
     if (!total) throw new Error("Esta clave solo permite marcar el punto de encuentro.");
     if (d.accion === "probar") return salida({ok: true});
+    if (d.accion === "registro") return salida(leerRegistro());
     if (d.accion === "lugar") {
       if (d.foto) d.datos.foto = guardarFoto(d.foto, d.datos.nombre);
       return salida(guardarFila("Lugares", d.datos, ["nombre", "categoria", "icono", "ubicacion", "beneficio", "recomienda", "horario", "info", "pulsera", "visible", "ejemplo", "foto"]));
@@ -35,6 +38,77 @@ function doPost(e) {
   } finally {
     candado.releaseLock();
   }
+}
+
+/* ---- Quiénes llegaron y pedidos de ayuda: van a una planilla PRIVADA aparte, que se crea sola en tu Drive ---- */
+const REGISTRO = "Mapa Club Camboriú · Registro (privado)";
+const HOJAS_REGISTRO = {
+  Llegadas: ["fecha", "punto", "salida", "grupo", "cuantos", "celular"],
+  Ayuda: ["fecha", "nombre", "motivo", "ubicacion", "coordinador"]
+};
+
+function registro(hoja) {
+  const p = PropertiesService.getScriptProperties();
+  const id = p.getProperty("REGISTRO");
+  let libro;
+  if (id) libro = SpreadsheetApp.openById(id);
+  else {
+    libro = SpreadsheetApp.create(REGISTRO);
+    p.setProperty("REGISTRO", libro.getId());
+  }
+  let h = libro.getSheetByName(hoja);
+  if (!h) { h = libro.insertSheet(hoja); h.appendRow(HOJAS_REGISTRO[hoja]); }
+  return h;
+}
+
+/* Para que nadie llene la planilla de basura: tope de pedidos por minuto */
+function frenar(que, tope) {
+  const c = CacheService.getScriptCache(), k = que + Math.floor(Date.now() / 60000), n = Number(c.get(k) || 0) + 1;
+  c.put(k, String(n), 120);
+  if (n > tope) throw new Error("Hay muchos pedidos juntos. Probá de nuevo en un minuto.");
+}
+function texto(v, largo) { return String(v === undefined || v === null ? "" : v).replace(/[\r\n\t]+/g, " ").trim().replace(/^[=+@-]+/, "").slice(0, largo); }
+function ahora() { return Utilities.formatDate(new Date(), "America/Sao_Paulo", "yyyy-MM-dd HH:mm"); }
+function agregar(h, fila, donde) {
+  const n = donde || h.getLastRow() + 1;
+  if (n > h.getMaxRows()) h.insertRowsAfter(h.getMaxRows(), 200);
+  const r = h.getRange(n, 1, 1, fila.length);
+  r.setNumberFormat("@"); r.setValues([fila]); SpreadsheetApp.flush();
+}
+
+function anotarLlegada(d, candado) {
+  const grupo = texto(d.grupo, 40), cuantos = Math.round(Number(d.cuantos)), celular = texto(d.celular, 40);
+  if (!grupo) throw new Error("Escribí el nombre del grupo.");
+  if (!(cuantos >= 1 && cuantos <= 60)) throw new Error("Poné cuántos son, de 1 a 60.");
+  if (!celular) throw new Error("No se pudo guardar. Recargá el mapa.");
+  candado.waitLock(20000);
+  frenar("llegue", 120);
+  const t = abrir("Encuentro"), col = function (k) { return t.cab.indexOf(k); };
+  const p = t.v.slice(1).filter(function (f) { return f[t.id] && f[t.id] === String(d.punto) && Number(f[col("vence")]) > Date.now(); })[0];
+  if (!p) throw new Error("Ese punto de encuentro ya no está activo.");
+  const punto = p[t.id] + "-" + p[col("ts")], h = registro("Llegadas"), v = h.getDataRange().getDisplayValues();
+  let fila = 0;                                     // si el mismo celular corrige, se reemplaza y no se cuenta dos veces
+  for (let i = 1; i < v.length; i++) if (v[i][1] === punto && v[i][5] === celular) fila = i + 1;
+  agregar(h, [ahora(), punto, texto(p[col("nombre")] + (p[col("nota")] ? ": " + p[col("nota")] : ""), 120), grupo, String(cuantos), celular], fila);
+  return {ok: true};
+}
+
+function anotarAyuda(d, candado) {
+  const lat = Number(d.lat), lng = Number(d.lng), hay = d.lat !== undefined && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  candado.waitLock(20000);
+  frenar("ayuda", 40);
+  agregar(registro("Ayuda"), [ahora(), texto(d.nombre, 40) || "Sin nombre", texto(d.motivo, 60), hay ? lat.toFixed(6) + ", " + lng.toFixed(6) : "", texto(d.coordinador, 40)]);
+  return {ok: true};
+}
+
+function leerRegistro() {
+  const leer = function (n) {
+    const v = registro(n).getDataRange().getDisplayValues();
+    return v.slice(1).slice(-600).map(function (f) { const o = {}; v[0].forEach(function (k, i) { if (k !== "celular") o[k] = f[i]; }); return o; });
+  };
+  const r = {ok: true, llegadas: leer("Llegadas"), ayuda: leer("Ayuda")};
+  r.planilla = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("REGISTRO")).getUrl();
+  return r;
 }
 
 function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -101,4 +175,4 @@ function abrirLink(link) {
 }
 
 /* Ejecutala una vez desde el editor para dar los permisos */
-function autorizar() { abrir("Lugares"); DriveApp.getRootFolder(); UrlFetchApp.fetch("https://www.google.com", {muteHttpExceptions: true}); }
+function autorizar() { abrir("Lugares"); registro("Llegadas"); registro("Ayuda"); DriveApp.getRootFolder(); UrlFetchApp.fetch("https://www.google.com", {muteHttpExceptions: true}); }
