@@ -131,8 +131,6 @@ body.con-punto #aviso{bottom:calc(var(--sb) + 172px)}
 .mk .logo::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top:7px solid var(--am)}
 .mk .logo~.nom,.mk .logo~.msello,.mk .logo.corrido::after{display:none}
 .mk.lg{pointer-events:none}.mk.lg>*{pointer-events:auto}
-#hilos{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#hilos line{stroke:var(--am);stroke-width:2}#hilos circle{fill:var(--am);stroke:#3a0d0d;stroke-width:1.5}.lejos #hilos{display:none}
 #lista li>.logo{max-width:66px}#lista .logo img{max-width:62px;max-height:40px}
 #ficha .logo{border-width:3px;border-radius:14px;position:relative}#ficha .logo img{max-width:170px;max-height:74px}
 .lejos .mk .logo{width:15px;height:15px;border-radius:50%;background:var(--c);border:1.5px solid #fff}.lejos .mk .logo::after{display:none}
@@ -339,7 +337,6 @@ small .i,p .i,.ben .i{margin-right:.35em}#ficha .ben{display:flex}
 .mk .nom{margin-top:3px;font-size:12px;font-weight:600;background:rgba(26,10,12,.82);border-radius:var(--r-cap);padding:3px 9px}
 .mk .msello{filter:none}
 .logo.red{border-width:1px;border-radius:50%}.logo.red img,.mk .logo.red img{border-radius:0;clip-path:circle(45.6%)}   /* logos que ya son un círculo: se troquelan en círculo */
-#hilos line{stroke:#fff;stroke-width:1.5}#hilos circle{fill:#fff;stroke:var(--tinta)}
 #lista .logo{border-radius:9px}#lista .logo img{border-radius:6.5px}#lista .logo.red{border-radius:50%}#lista .logo.red img{border-radius:0}
 #ficha .logo{border-width:4px;border-radius:14px}#ficha .logo img{border-radius:10px}
 #ficha .logo.red{border-width:1px;border-radius:50%}#ficha .logo.red img{border-radius:0;max-height:88px}
@@ -432,7 +429,6 @@ small .i,p .i,.ben .i{margin-right:.35em}#ficha .ben{display:flex}
 .mk .bn{color:var(--sobre-ambar)}
 .mk.socio .pin{box-shadow:0 0 0 5px var(--ambar-40)}.lejos .mk.socio .pin{box-shadow:0 0 0 2px var(--ambar-40)}
 .pe .bola{box-shadow:0 0 0 7px rgba(255,192,74,.55),0 6px 18px rgba(29,5,12,.5)}
-#hilos circle{stroke:var(--base)}
 .yo{background:var(--gps)}
 .maplibregl-ctrl-attrib a{color:var(--tx2)!important}
 
@@ -645,6 +641,16 @@ body.hoja-si #aviso{top:calc(var(--st) + 92px)}
 @media (max-height:640px){#ctl .bt{height:44px;width:44px}#ctl{padding:3px}#bAyuda{bottom:calc(var(--piso) + 194px);width:50px;height:50px}#avs .av{min-height:38px;padding-top:4px;padding-bottom:4px}}
 @media (max-height:430px){#ctl{bottom:calc(var(--sb) + 8px)}#bAyuda{left:calc(var(--sl) + 70px);bottom:calc(var(--sb) + 8px)}#avs{bottom:calc(var(--sb) + 8px)}
  #hoja,#encuentro,#ruta,#elegir{max-width:none;margin:0;left:calc(var(--sl) + 130px);right:calc(var(--sr) + 158px)}}
+
+/* carteles quietos: logo si hay lugar, punto si no */
+.mk{z-index:2}.mk.chico{z-index:1}.mk:not(.lg){z-index:3}.mk.elegido{z-index:6}
+.mk .logo img,.medio .mk .logo img{max-width:58px;max-height:30px}.mk .logo.red img,.medio .mk .logo.red img{max-height:36px}
+.mk .logo,.mk .pin{transform-origin:50% 100%;animation:abre .26s var(--ent)}
+@keyframes abre{from{transform:scale(.35);opacity:0}}
+.mk.chico .pin,.mk.chico .logo,.mk.chico .logo.red{width:14px;height:14px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;background:var(--c);margin:0;padding:0;position:relative;box-shadow:0 1px 4px rgba(26,10,12,.5);animation:none}
+.mk.chico .logo>*,.mk.chico .pin>*,.mk.chico .msello,.mk.chico .nom,.mk.chico .bn{display:none}
+.mk.chico .logo::after,.mk.chico .pin::after{inset:-11px;width:auto;height:auto;margin:0;background:none;box-shadow:none;transform:none;display:block;z-index:1}
+.mk.elegido .logo{box-shadow:0 0 0 3px var(--ambar),var(--s2)}
 </style>
 </head>
 <body>
@@ -908,57 +914,30 @@ function cargar(lista){
     el.className = "mk" + (socio ? " socio" : "") + (fotoOk(p.logo) ? " lg" : ""); el.style.setProperty("--c", TIPOS[p.tipo].c);
     el.innerHTML = `${logoDe(p) || `<div class="pin">${emo(p.tipo, p.icono)}</div>`}${socio ? `<span class="msello">${SELLO}</span>` : ""}<span class="nom">${esc(p.nombre)}</span>`;
     el.onclick = e => { e.stopPropagation(); abrirFicha(i); };
-    const im = el.querySelector(".logo img"); if (im) im.addEventListener("load", acomodarPronto);
     p.marca = new maplibregl.Marker({element:el, anchor:"bottom"}).setLngLat([+p.lng, +p.lat]);
   });
   chips(); pintar(); pintarSemana(); carrusel();
 }
-/* Los logos que se tapan se separan solos; una línea une cada logo con el lugar exacto */
-let hilos = null, animando = 0;
-const conMarca = () => PUNTOS.filter(p => p.marca.getElement().isConnected);
-const BUSCAR = []; for (let r = 0; r <= 230; r += 9) for (let a = 0; a < (r ? 20 : 1); a++) BUSCAR.push([r * Math.cos(a * Math.PI / 10), r * Math.sin(a * Math.PI / 10) * .8]);
-BUSCAR.forEach(b => b.push(Math.hypot(b[0], b[1]))); BUSCAR.sort((a, b) => a[2] - b[2]);
-const pisa = (a, b) => Math.max(0, Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2)) * Math.max(0, Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2));
-function acomodar(){
-  const z = mapa.getZoom(); $("map").classList.toggle("medio", z < 15.6);
-  const m = $("map").getBoundingClientRect(), W = m.width, H = m.height;
-  const tapado = [...document.querySelectorAll("#cab,#ctl,#bAyuda,#bAvs,#hoja:not(.abierta)")].map(e => { const q = e.getBoundingClientRect(); return {x:q.left - m.left + q.width / 2, y:q.top - m.top + q.height / 2, w:q.width, h:q.height}; });
-  const cajas = conMarca().map(p => {
-    const el = p.marca.getElement(), l = el.querySelector(".logo"), t = l || el.querySelector(".pin"), q = mapa.project([p.lng, p.lat]);
-    return t && {p, l, w:t.offsetWidth + 4, h:t.offsetHeight + (l ? 4 : 10), x:q.x, y:q.y - (l ? el.offsetHeight / 2 : el.offsetHeight - t.offsetHeight / 2)};
-  }).filter(Boolean);
-  const puestas = cajas.filter(c => !c.l);
-  cajas.filter(c => c.l).sort((a, b) => a.y - b.y).forEach(c => {
-    let mejor = [0, 0], costo = Infinity; const enPantalla = c.x > 0 && c.x < W && c.y > 0 && c.y < H;
-    const cerca = puestas.filter(o => Math.abs(o.x - c.x) < 230 + (o.w + c.w) / 2 && Math.abs(o.y - c.y) < 184 + (o.h + c.h) / 2);
-    if (z >= 14 && c.x > -60 && c.x < W + 60 && c.y > -60 && c.y < H + 60) for (const [dx, dy, d] of BUSCAR){
-      if (d >= costo) break;
-      const n = {x:c.x + dx, y:c.y + dy, w:c.w, h:c.h}; let k = d;
-      for (const o of cerca){ k += pisa(n, o) * .5; if (k >= costo) break; }
-      if (enPantalla && k < costo){ for (const o of tapado) k += pisa(n, o) * .06; if (n.x < c.w / 2 || n.x > W - c.w / 2) k += 60; }
-      if (k < costo){ costo = k; mejor = [dx, dy]; }
-    }
-    puestas.push({x:c.x + mejor[0], y:c.y + mejor[1], w:c.w, h:c.h}); c.p.meta = mejor;
+/* Cada cartel queda clavado en su lugar. Si no entran todos, los que chocarían se ven como un punto y
+   se abren en logo al acercarse. El zoom de cada uno se calcula una sola vez: mover el mapa nunca cambia nada.
+   Orden de prioridad: fiestas, atractivos y después el orden de la planilla. */
+function repartir(){
+  const vis = PUNTOS.filter(p => activos.has(p.tipo)), peso = p => p.tipo === "fiesta" ? 0 : fotoOk(p.logo) ? 2 : 1, antes = [];
+  vis.map((p, i) => [p, i]).sort((a, b) => peso(a[0]) - peso(b[0]) || a[1] - b[1]).forEach(([p]) => {
+    p.desde = 13;                                  // zoom desde el que se ve el logo
+    antes.forEach(o => p.desde = Math.max(p.desde, Math.log2(56 / Math.max(dist(o, p), 1) * 40075016 * Math.cos(p.lat * Math.PI / 180) / 512)));
+    p.desde = Math.min(p.desde, 18.6); antes.push(p);
   });
-  if (!animando) animando = requestAnimationFrame(mover);
+  abrirLogos();
 }
-function acomodarPronto(){ clearTimeout(acomodarPronto.t); acomodarPronto.t = setTimeout(acomodar, 60); }
-function mover(){
-  let ya = performance.now(), paso1 = 1 - Math.exp(-Math.min(400, ya - (mover.t || ya - 16)) / 65); if (quieto.matches) paso1 = 1; mover.t = ya;   // misma duración en equipos lentos
-  let falta = false;
-  conMarca().forEach(p => { const l = p.meta && p.marca.getElement().querySelector(".logo"); if (!l) return;
-    const o = p.corr || (p.corr = [0, 0]);
-    [0, 1].forEach(k => { const d = p.meta[k] - o[k]; if (Math.abs(d) > .5){ o[k] += d * paso1; falta = true; } else o[k] = p.meta[k]; });
-    l.style.transform = o[0] || o[1] ? `translate(${o[0].toFixed(1)}px,${o[1].toFixed(1)}px)` : ""; l.classList.toggle("corrido", Math.hypot(...o) > 3);
-  });
-  trazarHilos(); animando = falta ? requestAnimationFrame(mover) : 0; if (!falta) mover.t = 0;
+function abrirLogos(){
+  const z = mapa.getZoom();
+  PUNTOS.forEach(p => { const chico = p !== elegido && z < p.desde + (p.chico ? 0 : -.12);   // margen para que no parpadee en el límite
+    if (chico !== p.chico){ p.chico = chico; p.marca.getElement().classList.toggle("chico", chico); } });
 }
-function trazarHilos(){
-  if (!hilos){ hilos = document.createElementNS("http://www.w3.org/2000/svg", "svg"); hilos.id = "hilos"; mapa.getCanvas().after(hilos); }
-  hilos.innerHTML = conMarca().filter(p => p.corr && Math.hypot(...p.corr) > 3).map(p => { const q = mapa.project([p.lng, p.lat]), h = p.marca.getElement().offsetHeight / 2;
-    return `<line x1="${q.x.toFixed(1)}" y1="${q.y.toFixed(1)}" x2="${(q.x + p.corr[0]).toFixed(1)}" y2="${(q.y + p.corr[1] - h).toFixed(1)}"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>`; }).join("");
-}
-mapa.on("move", trazarHilos); mapa.on("moveend", acomodarPronto); mapa.on("resize", acomodarPronto);
+let elegido = null;                                // el lugar con la ficha abierta se ve siempre con su logo, arriba de todo
+function elegir(p){ if (elegido === p) return; [elegido, p].forEach((q, k) => q && q.marca.getElement().classList.toggle("elegido", !!k)); elegido = p; abrirLogos(); }
+mapa.on("zoom", abrirLogos);
 function chips(){
   $("chips").innerHTML = Object.entries(TIPOS).filter(([k]) => PUNTOS.some(p => p.tipo === k)).map(([k, t]) =>
     `<button class="chip" type="button" data-t="${esc(k)}" aria-pressed="${activos.has(k)}">${ico(k)}${esc(t.txt)}</button>`).join("");
@@ -966,7 +945,7 @@ function chips(){
 function pintar(){
   const vis = PUNTOS.filter(p => activos.has(p.tipo));
   PUNTOS.forEach(p => { const ver = activos.has(p.tipo); if (ver !== p.visible){ ver ? p.marca.addTo(mapa) : p.marca.remove(); p.visible = ver; } });
-  acomodarPronto();
+  repartir();
   if (yo){ vis.forEach(p => p.d = dist(yo, p)); vis.sort((a, b) => a.d - b.d); }
   else vis.sort((a, b) => (b.tipo === "fiesta") - (a.tipo === "fiesta") || esSocio(b) - esSocio(a));
   $("pCant").textContent = vis.length < PUNTOS.length ? `(${vis.length} de ${PUNTOS.length})` : `(${vis.length})`;
@@ -1034,7 +1013,7 @@ function abrirFicha(i){
         ${p.tipo === "fiesta" && !suyas.length ? `<button class="bb wa" type="button" id="fRes">Pedir entrada</button>` : ""}
         ${linkAtractivo(p) ? `<a class="bb wa ancho" id="fAtr" href="${linkAtractivo(p)}" target="_blank" rel="noopener">${ic("entrada")}Pedir entrada</a>` : ""}</div>
     </div>`;
-  $("ficha").classList.add("ver");
+  $("ficha").classList.add("ver"); elegir(p);
   $("ficha").querySelector(".cerrar").onclick = cerrarFicha;
   $("fPie").onclick = () => { cerrarFicha(); irA(p); };
   if ($("fRes")) $("fRes").onclick = () => elegirCoordinador(p);
@@ -1043,7 +1022,7 @@ function abrirFicha(i){
 /* centra el lugar en la parte del mapa que la ficha deja libre */
 function huecoFicha(){ const f = $("ficha"), W = innerWidth, H = innerHeight, c = $("cab").getBoundingClientRect().bottom;
   return H <= 430 ? [(f.offsetLeft + f.offsetWidth) / 2, 40] : [0, (c + H - f.offsetHeight - 8) / 2 - H / 2 + 24]; }
-function cerrarFicha(){ $("ficha").classList.remove("ver"); }
+function cerrarFicha(){ $("ficha").classList.remove("ver"); elegir(null); }
 mapa.on("click", () => { cerrarFicha(); abrirHoja(false); });
 
 /* ---------------- Entradas: escribir al coordinador ---------------- */
@@ -1176,7 +1155,7 @@ function marcarLlegada(id, e){
 /* ---------------- Tutorial de bienvenida: sale solo la primera vez, y se repite desde la brújula ---------------- */
 const PASOS = [
   {logo:true, t:"¡Te damos la bienvenida!", x:"Este es el mapa del Club Camboriú. Te mostramos en un minuto cómo aprovecharlo."},
-  {en:() => [...document.querySelectorAll(".mk .logo")].map(e => ({e, q:e.getBoundingClientRect()})).filter(({q}) => q.top > 110 && q.bottom < innerHeight - 110 && q.left > 64 && q.right < innerWidth - 4)
+  {en:() => [...document.querySelectorAll(".mk:not(.chico) .logo")].map(e => ({e, q:e.getBoundingClientRect()})).filter(({q}) => q.top > 110 && q.bottom < innerHeight - 110 && q.left > 64 && q.right < innerWidth - 4)
       .sort((a, b) => a.q.top - b.q.top).map(o => o.e)[0], t:"Los logos son tus descuentos", x:"Tocá un logo para ver qué te dan con la pulsera y cómo llegar a pie."},
   {en:() => $("tir"), t:"Las fiestas de la semana", x:"Tocá \"Lugares\" para ver qué hay cada noche. Con \"Pedir entrada\" le escribís a un coordinador, y con la entrada te llevás la pulsera."},
   {en:() => $("bYo"), t:"¿Dónde estoy?", x:"Tocá la flecha y te marcamos en el mapa. Así ves qué te queda más cerca."},
