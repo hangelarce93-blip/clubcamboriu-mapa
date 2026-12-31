@@ -553,7 +553,8 @@ function abrirFicha(i){
       ${suyas.map(x => filaFiesta(x)).join("")}
       <div class="acc"><button class="bb pri" type="button" id="fPie">🚶 Ir a pie</button>
         <a class="bb sec" href="${comoLlegar(p)}" target="_blank" rel="noopener">Google Maps</a>
-        ${p.tipo === "fiesta" && !suyas.length ? `<button class="bb wa" type="button" id="fRes">Quiero mi entrada</button>` : ""}</div>
+        ${p.tipo === "fiesta" && !suyas.length ? `<button class="bb wa" type="button" id="fRes">Quiero mi entrada</button>` : ""}
+        ${linkAtractivo(p) ? `<a class="bb wa ancho" id="fAtr" href="${linkAtractivo(p)}" target="_blank" rel="noopener">🎟️ Pedir entrada</a>` : ""}</div>
     </div>`;
   $("ficha").classList.add("ver");
   $("ficha").querySelector(".cerrar").onclick = cerrarFicha;
@@ -565,6 +566,11 @@ function cerrarFicha(){ $("ficha").classList.remove("ver"); }
 mapa.on("click", cerrarFicha);
 
 /* ---------------- Entradas: escribir al coordinador ---------------- */
+/* Los atractivos no los venden los coordinadores: el pedido va directo a un solo número (Ajustes, whatsapp_atractivos) */
+function linkAtractivo(p){
+  const tel = String(AJ.whatsapp_atractivos || "").replace(/\D/g, "");
+  return p.tipo === "atractivo" && tel.length >= 10 ? `https://wa.me/${tel}?text=${encodeURIComponent(`¡Hola! Vi el mapa de Club Camboriú y quiero entradas para: ${p.nombre}`)}` : "";
+}
 let COORDS = [];
 function escribirA(p, c){
   const tel = String((c || {}).whatsapp || AJ.whatsapp || "").replace(/\D/g, "");
