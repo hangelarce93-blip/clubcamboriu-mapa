@@ -29,7 +29,8 @@ window.Datos = (() => {
     s = String(s || "");
     const m = s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/) || s.match(/(-?\d{1,2},\d+)\s*[;\s]\s*(-?\d{1,3},\d+)/);
     if (!m) return null;
-    const lat = +m[1].replace(",", "."), lng = +m[2].replace(",", ".");
+    let lat = +m[1].replace(",", "."), lng = +m[2].replace(",", ".");
+    if (Math.abs(lng + 27) < 1 && Math.abs(lat + 48.6) < 1) [lat, lng] = [lng, lat];   // las pegaron al revés
     return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? {lat, lng} : null;
   }
   const si = (v, def) => v ? /^(si|sí|s|x|true|verdadero|1)$/i.test(v) : def;
@@ -39,8 +40,9 @@ window.Datos = (() => {
   const panelOk = u => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u || "") ? u : "";
   /* Escribe a través de la aplicación web de Google (Codigo.gs) */
   async function enviar(url, cuerpo){
-    let r; try { r = await (await fetch(url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(cuerpo)})).json(); }
-    catch(e) { throw new Error(navigator.onLine === false ? "Sin internet: no se guardó. Probá de nuevo." : "No se pudo guardar. Probá de nuevo."); }
+    let r; const ab = new AbortController(), t = setTimeout(() => ab.abort(), 40000);
+    try { r = await (await fetch(url, {method:"POST", keepalive:JSON.stringify(cuerpo).length < 6e4, signal:ab.signal, headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(cuerpo)})).json(); }
+    catch(e) { throw new Error(navigator.onLine === false ? "Sin internet: no se guardó. Probá de nuevo." : "No se pudo guardar. Probá de nuevo."); } finally { clearTimeout(t); }
     if (!r.ok) throw new Error(r.error || "No se pudo guardar.");
     return r;
   }
