@@ -191,6 +191,18 @@ body.con-punto #aviso{bottom:calc(var(--sb) + 172px)}
 #modal .bb.ancho[aria-disabled=true]{opacity:.5;pointer-events:none}
 .cuantos{display:flex;gap:8px;margin-bottom:12px}.cuantos .bb{flex:none;min-width:56px;font-size:22px}#modal .cuantos input{text-align:center;font-size:20px;margin:0}
 .nota{font-size:12.5px!important;margin:8px 0 0!important}
+/* tutorial de bienvenida */
+#tour{position:fixed;inset:0;z-index:45;overflow:hidden}#tour[hidden]{display:none}
+#tour .hueco{position:absolute;border-radius:18px;box-shadow:0 0 0 9999px rgba(20,5,6,.74);outline:3px solid var(--am);outline-offset:3px;transition:left .3s,top .3s,width .3s,height .3s}
+#tour .hueco.nada{outline:0}
+#tour .tj{position:absolute;left:14px;right:14px;max-width:400px;margin:0 auto;background:#fff8ec;color:#2a0d0f;border-radius:22px;padding:18px 16px 14px;box-shadow:0 16px 50px rgba(0,0,0,.5)}
+#tour .tj img{width:64px;height:64px;display:block;margin:0 auto 8px}
+#tour h3{font:800 19px/1.2 var(--fh);margin:0 0 6px}#tour p{margin:0;font-size:15.5px;line-height:1.4;color:#5b3a35}
+#tour .bb.wa{margin-top:12px;font-size:15px;flex-direction:row}
+#tour .pie{display:flex;align-items:center;gap:8px;margin-top:14px}#tour .pt{display:flex;gap:5px;flex:1}#tour .pt i{width:7px;height:7px;border-radius:50%;background:#e3cdb8}#tour .pt i.on{background:#c4121f;width:18px;border-radius:9px}
+#tour button{border:0;border-radius:13px;min-height:44px;padding:10px 16px;font:800 14px var(--fh);background:#c4121f;color:#fff}#tour button.sal{background:none;color:#7a4a42;padding:10px}
+#tour button:focus-visible{outline:3px solid #2a0d0f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#tour .hueco{transition:none}}
 /* modal coordinador / guía */
 #modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;padding:10px}
 #modal.ver{display:flex}
@@ -259,6 +271,7 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
 
 <nav id="avs" aria-label="Avenidas"><span class="tit">Avenidas</span></nav>
 <div id="aviso" role="status"></div>
+<div id="tour" hidden></div>
 
 <section id="hoja" class="vidrio">
   <button id="tir" type="button" aria-expanded="false"><span class="asa"></span>
@@ -662,6 +675,51 @@ function marcarLlegada(id, e){
   };
 }
 
+/* ---------------- Tutorial de bienvenida: sale solo la primera vez, y se repite desde la brújula ---------------- */
+const PASOS = [
+  {logo:true, t:"¡Te damos la bienvenida!", x:"Este es el mapa del Club Camboriú. Te mostramos en un minuto cómo aprovecharlo."},
+  {en:() => [...document.querySelectorAll(".mk .logo")].map(e => ({e, q:e.getBoundingClientRect()})).filter(({q}) => q.top > 110 && q.bottom < innerHeight - 110 && q.left > 64 && q.right < innerWidth - 4)
+      .sort((a, b) => a.q.top - b.q.top).map(o => o.e)[0], t:"Los logos son tus descuentos", x:"Tocá un logo para ver qué te dan con la pulsera y cómo llegar a pie."},
+  {en:() => $("tir"), t:"Las fiestas de la semana", x:"Tocá \"Lugares\" para ver qué hay cada noche. Con \"Pedir entrada\" le escribís a un coordinador, y con la entrada te llevás la pulsera."},
+  {en:() => $("bYo"), t:"¿Dónde estoy?", x:"Tocá la flecha y te marcamos en el mapa. Así ves qué te queda más cerca."},
+  {en:() => $("encuentro").hidden ? null : $("encuentro"), t:"El punto de encuentro", x:() => `Cuando hay salida, abajo aparece dónde se junta el grupo. Con "Ir" te guiamos hasta ahí${conLlegadas ? ', y al llegar tocá "Ya llegué"' : ""}.`},
+  {en:() => $("bAyuda"), t:"Si algo sale mal", x:"¿Perdiste el bus o no sabés dónde estás? Tocá SOS: te decimos cómo llegar y le avisás a un coordinador."},
+  {si:() => !$("bGrupo").hidden, grupo:true, t:"Sumate al grupo", x:"En el grupo de WhatsApp están los videos, lo que se viene y la gente con la que vas a salir. ¡Te esperamos!"}
+];
+let pasos = PASOS;                                 // el paso del grupo sale solo si el link está cargado
+let paso = 0;
+function tutorial(n = 0){
+  cerrarFicha(); cerrarModal(); abrirHoja(false); pasos = PASOS.filter(p => !p.si || p.si()); paso = n; $("tour").hidden = false; pintarPaso();
+}
+function pintarPaso(){
+  const p = pasos[paso], fin = paso === pasos.length - 1, e = p.en && p.en(), t = $("tour");
+  t.innerHTML = t.innerHTML || `<div class="hueco"></div><div class="tj" role="dialog" aria-modal="true" aria-labelledby="tTit"></div>`;
+  const tj = t.querySelector(".tj"), hu = t.querySelector(".hueco");
+  tj.innerHTML = `${p.logo ? '<img src="img/logo.png" alt="">' : ""}<h3 id="tTit">${p.t}</h3><p>${typeof p.x === "function" ? p.x() : p.x}</p>
+    ${p.grupo ? `<a class="bb wa ancho" id="tGrupo" href="${esc($("bGrupo").href)}" target="_blank" rel="noopener">Entrar al grupo</a>` : ""}
+    <div class="pie"><span class="pt" aria-label="Paso ${paso + 1} de ${pasos.length}">${pasos.map((_, i) => `<i class="${i === paso ? "on" : ""}"></i>`).join("")}</span>
+    ${fin ? "" : '<button type="button" class="sal">Saltar</button>'}<button type="button" class="sig">${fin ? "¡A disfrutar!" : paso ? "Siguiente" : "Empezar"}</button></div>`;
+  let q = e && e.getBoundingClientRect(); const alto = tj.offsetHeight, H = innerHeight;
+  if (q && q.bottom + 16 + alto > H - 8 && q.top - 16 - alto < 8) q = null;      // pantalla muy baja: sin marco, para no taparlo
+  hu.classList.toggle("nada", !q);
+  Object.assign(hu.style, q ? {left:q.left + "px", top:q.top + "px", width:q.width + "px", height:q.height + "px"} : {left:"50%", top:"50%", width:"0px", height:"0px"});
+  const y = !q ? (H - alto) / 2 : q.bottom + 16 + alto < H - 8 ? q.bottom + 16 : q.top - 16 - alto;
+  tj.style.top = Math.max(8, Math.min(H - alto - 8, y)) + "px";
+  if (tj.querySelector(".sal")) tj.querySelector(".sal").onclick = cerrarTour;
+  tj.querySelector(".sig").onclick = () => { if (fin) return cerrarTour(); paso++; pintarPaso(); };
+  tj.querySelector(".sig").focus({preventScroll:true});
+}
+function cerrarTour(){ $("tour").hidden = true; pref("tutorial", "1"); }
+addEventListener("resize", () => { if (!$("tour").hidden) pintarPaso(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("tour").hidden) cerrarTour(); });
+/* No interrumpe: espera si la persona ya abrió algo, y no sale a quien entra a marcar el punto */
+function bienvenida(){
+  if (pref("tutorial") || bienvenida.ya || new URLSearchParams(location.search).has("coord")) return; bienvenida.ya = true;
+  const libre = () => !destino && !["ficha", "modal"].some(i => $(i).classList.contains("ver")) && !$("hoja").classList.contains("abierta");
+  const probar = () => libre() && !mapa.isMoving() ? tutorial() : setTimeout(probar, 1500);
+  setTimeout(probar, 700);
+}
+
 /* ---------------- Guía para orientarse ---------------- */
 $("bGuia").onclick = () => {
   $("mCaja").innerHTML = `<h3>Cómo orientarte en BC</h3><ul class="guia" style="padding-left:18px;margin:10px 0 14px">
@@ -671,8 +729,8 @@ $("bGuia").onclick = () => {
     <li><b>El Calçadão</b> es la parte peatonal de Av. Central, entre Av. Brasil y Av. Atlântica. Es el centro del movimiento.</li>
     <li>Cuanto más grande el número de la calle, más lejos de Av. Central.</li>
     <li>Al sur está la <b>Barra Sul</b> y el Teleférico; al norte la <b>Rueda Gigante</b>.</li></ul>
-    <button class="bb pri" type="button" id="mCerrar" style="width:100%">Entendido</button>`;
-  $("modal").classList.add("ver"); $("mCerrar").onclick = cerrarModal;
+    <button class="bb pri ancho" type="button" id="mCerrar">Entendido</button><button class="bb sec ancho" type="button" id="mTour">Ver el tutorial del mapa</button>`;
+  $("modal").classList.add("ver"); $("mCerrar").onclick = cerrarModal; $("mTour").onclick = () => tutorial();
 };
 
 /* ---------------- Cartel que rota ---------------- */
@@ -878,7 +936,7 @@ async function arrancar(){
   setTimeout(() => {
     $("intro").classList.add("fuera");
     mapa.flyTo({...VISTA, offset:[-Math.min(30, innerWidth*.08), Math.min(130, innerHeight*.16)], duration:5200, curve:1.3, essential:true});
-    mapa.once("moveend", () => { nombres(); iniciarEncuentro(); }); setTimeout(iniciarEncuentro, 8000);
+    mapa.once("moveend", () => { nombres(); iniciarEncuentro(); bienvenida(); }); setTimeout(() => { iniciarEncuentro(); bienvenida(); }, 8000);
   }, 900);
 }
 mapa.on("load", arrancar); setTimeout(arrancar, 6000);   // si los servidores del mapa tardan, igual arranca
