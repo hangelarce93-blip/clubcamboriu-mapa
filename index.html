@@ -122,9 +122,21 @@ body.con-punto #aviso{bottom:calc(var(--sb) + 172px)}
 .mk .pin .pfoto{transform:rotate(45deg);width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .mk .pin .emo{transform:rotate(45deg);width:27px;height:27px;font-size:16px}
 .mk .nom{margin-top:6px;font:700 11.5px var(--fh);background:rgba(7,13,10,.78);padding:3px 8px;border-radius:8px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s}
+.logo{display:inline-flex;flex:none;border-radius:9px;overflow:hidden;border:2px solid #fff;background:#fff}
+.logo img{display:block;width:auto;height:auto;max-width:82px;max-height:38px}
+.mk .logo{position:relative;overflow:visible;border-color:var(--am)}.mk .logo img{border-radius:7px}
+.mk .logo::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top:7px solid var(--am)}
+.mk .logo~.nom,.mk .logo~.msello,.mk .logo.corrido::after{display:none}
+.mk.lg{pointer-events:none}.mk.lg>*{pointer-events:auto}
+#hilos{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#hilos line{stroke:var(--am);stroke-width:2}#hilos circle{fill:var(--am);stroke:#3a0d0d;stroke-width:1.5}.lejos #hilos{display:none}
+#lista li>.logo{max-width:66px}#lista .logo img{max-width:62px;max-height:40px}
+#ficha .logo{border-width:3px;border-radius:14px;position:relative}#ficha .logo img{max-width:170px;max-height:74px}
+.lejos .mk .logo{width:15px;height:15px;border-radius:50%;background:var(--c);border:1.5px solid #fff}.lejos .mk .logo::after{display:none}
+.medio .mk .logo{border-width:1.5px;border-radius:7px}.medio .mk .logo img{max-width:54px;max-height:26px;border-radius:5px}
 .cerca .mk .nom{opacity:1}
 .lejos .mk .pin{width:15px;height:15px;border-width:1.5px}
-.lejos .mk .pin>*,.lejos .mk .msello,.lejos .mk .nom{display:none}
+.lejos .mk .pin>*,.lejos .mk .logo>*,.lejos .mk .msello,.lejos .mk .nom{display:none}
 .lejos .mk.socio .pin{box-shadow:0 0 0 2px rgba(255,201,60,.5)}
 .lejos .pe .bola{width:42px;height:42px}
 .mk.socio .pin{box-shadow:0 0 0 5px rgba(251,184,22,.35),0 0 22px rgba(251,184,22,.7)}
@@ -293,6 +305,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fotoOk = Datos.fotoOk;
 const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem("cc-" + k); localStorage.setItem("cc-" + k, v); } catch(e) { return null; } };
 const emo = (t, i) => `<span class="emo">${esc(i || TIPOS[t].i)}</span>`;
+/* Logo del local (columna "logo" de la hoja Lugares). Si no hay o no carga, queda el icono */
+const logoDe = p => fotoOk(p.logo) ? `<span class="logo"><img src="${p.logo}" alt="${esc(p.nombre)}" onerror="this.parentNode.outerHTML=this.dataset.alt" data-alt="${esc(`<div class="pin">${emo(p.tipo, p.icono)}</div>`)}"></span>` : "";
 const ico = (t, i) => `<span class="ico" style="--c:${TIPOS[t].c}">${emo(t, i)}</span>`;
 if (location.protocol === "file:") $("archivo").style.display = "block";
 
@@ -404,13 +418,58 @@ function cargar(lista){
   PUNTOS = lista.filter(p => p && p.nombre && p.visible && isFinite(p.lat) && isFinite(p.lng)).map(p => ({...p, tipo:TIPOS[p.tipo] ? p.tipo : "otros", visible:undefined}));
   PUNTOS.forEach((p, i) => {
     const el = document.createElement("div"); const socio = esSocio(p);
-    el.className = "mk" + (socio ? " socio" : ""); el.style.setProperty("--c", TIPOS[p.tipo].c);
-    el.innerHTML = `<div class="pin">${emo(p.tipo, p.icono)}</div>${socio ? `<span class="msello">${SELLO}</span>` : ""}<span class="nom">${esc(p.nombre)}</span>`;
+    el.className = "mk" + (socio ? " socio" : "") + (fotoOk(p.logo) ? " lg" : ""); el.style.setProperty("--c", TIPOS[p.tipo].c);
+    el.innerHTML = `${logoDe(p) || `<div class="pin">${emo(p.tipo, p.icono)}</div>`}${socio ? `<span class="msello">${SELLO}</span>` : ""}<span class="nom">${esc(p.nombre)}</span>`;
     el.onclick = e => { e.stopPropagation(); abrirFicha(i); };
+    const im = el.querySelector(".logo img"); if (im) im.addEventListener("load", acomodarPronto);
     p.marca = new maplibregl.Marker({element:el, anchor:"bottom"}).setLngLat([+p.lng, +p.lat]);
   });
   chips(); pintar(); pintarSemana(); carrusel();
 }
+/* Los logos que se tapan se separan solos; una línea une cada logo con el lugar exacto */
+let hilos = null, animando = 0;
+const conMarca = () => PUNTOS.filter(p => p.marca.getElement().isConnected);
+const BUSCAR = []; for (let r = 0; r <= 230; r += 9) for (let a = 0; a < (r ? 20 : 1); a++) BUSCAR.push([r * Math.cos(a * Math.PI / 10), r * Math.sin(a * Math.PI / 10) * .8]);
+BUSCAR.forEach(b => b.push(Math.hypot(b[0], b[1]))); BUSCAR.sort((a, b) => a[2] - b[2]);
+const pisa = (a, b) => Math.max(0, Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2)) * Math.max(0, Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2));
+function acomodar(){
+  const z = mapa.getZoom(); $("map").classList.toggle("medio", z < 15.6);
+  const m = $("map").getBoundingClientRect(), W = m.width, H = m.height;
+  const tapado = [...document.querySelectorAll("#cab,#ctl .bt,.av,#hoja:not(.abierta)")].map(e => { const q = e.getBoundingClientRect(); return {x:q.left - m.left + q.width / 2, y:q.top - m.top + q.height / 2, w:q.width, h:q.height}; });
+  const cajas = conMarca().map(p => {
+    const el = p.marca.getElement(), l = el.querySelector(".logo"), t = l || el.querySelector(".pin"), q = mapa.project([p.lng, p.lat]);
+    return t && {p, l, w:t.offsetWidth + 4, h:t.offsetHeight + (l ? 4 : 10), x:q.x, y:q.y - (l ? el.offsetHeight / 2 : el.offsetHeight - t.offsetHeight / 2)};
+  }).filter(Boolean);
+  const puestas = cajas.filter(c => !c.l);
+  cajas.filter(c => c.l).sort((a, b) => a.y - b.y).forEach(c => {
+    let mejor = [0, 0], costo = Infinity; const enPantalla = c.x > 0 && c.x < W && c.y > 0 && c.y < H;
+    if (z >= 14) for (const [dx, dy, d] of BUSCAR){
+      if (d >= costo) break;
+      const n = {x:c.x + dx, y:c.y + dy, w:c.w, h:c.h}; let k = d;
+      for (const o of puestas) k += pisa(n, o) * .5;
+      if (enPantalla && k < costo){ for (const o of tapado) k += pisa(n, o) * .06; if (n.x < c.w / 2 || n.x > W - c.w / 2) k += 60; }
+      if (k < costo){ costo = k; mejor = [dx, dy]; }
+    }
+    puestas.push({x:c.x + mejor[0], y:c.y + mejor[1], w:c.w, h:c.h}); c.p.meta = mejor;
+  });
+  if (!animando) animando = requestAnimationFrame(mover);
+}
+function acomodarPronto(){ clearTimeout(acomodarPronto.t); acomodarPronto.t = setTimeout(acomodar, 60); }
+function mover(){
+  let falta = false;
+  conMarca().forEach(p => { const l = p.meta && p.marca.getElement().querySelector(".logo"); if (!l) return;
+    const o = p.corr || (p.corr = [0, 0]);
+    [0, 1].forEach(k => { const d = p.meta[k] - o[k]; if (Math.abs(d) > .5){ o[k] += d * .22; falta = true; } else o[k] = p.meta[k]; });
+    l.style.transform = o[0] || o[1] ? `translate(${o[0].toFixed(1)}px,${o[1].toFixed(1)}px)` : ""; l.classList.toggle("corrido", Math.hypot(...o) > 3);
+  });
+  trazarHilos(); animando = falta ? requestAnimationFrame(mover) : 0;
+}
+function trazarHilos(){
+  if (!hilos){ hilos = document.createElementNS("http://www.w3.org/2000/svg", "svg"); hilos.id = "hilos"; mapa.getCanvas().after(hilos); }
+  hilos.innerHTML = conMarca().filter(p => p.corr && Math.hypot(...p.corr) > 3).map(p => { const q = mapa.project([p.lng, p.lat]), h = p.marca.getElement().offsetHeight / 2;
+    return `<line x1="${q.x.toFixed(1)}" y1="${q.y.toFixed(1)}" x2="${(q.x + p.corr[0]).toFixed(1)}" y2="${(q.y + p.corr[1] - h).toFixed(1)}"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>`; }).join("");
+}
+mapa.on("move", trazarHilos); mapa.on("moveend", acomodarPronto); mapa.on("resize", acomodarPronto);
 function chips(){
   $("chips").innerHTML = Object.entries(TIPOS).filter(([k]) => PUNTOS.some(p => p.tipo === k)).map(([k, t]) =>
     `<button class="chip" type="button" data-t="${k}" aria-pressed="${activos.has(k)}">${ico(k)}${esc(t.txt)}</button>`).join("");
@@ -418,12 +477,13 @@ function chips(){
 function pintar(){
   const vis = PUNTOS.filter(p => activos.has(p.tipo));
   PUNTOS.forEach(p => { const ver = activos.has(p.tipo); if (ver !== p.visible){ ver ? p.marca.addTo(mapa) : p.marca.remove(); p.visible = ver; } });
+  acomodarPronto();
   if (yo){ vis.forEach(p => p.d = dist(yo, p)); vis.sort((a, b) => a.d - b.d); }
   else vis.sort((a, b) => (b.tipo === "fiesta") - (a.tipo === "fiesta") || esSocio(b) - esSocio(a));
   $("pCant").textContent = `(${vis.length})`;
   $("tLista").textContent = yo ? "Del más cerca al más lejos" : "Lugares";
   $("lista").innerHTML = vis.map(p => `<li data-i="${PUNTOS.indexOf(p)}">
-    ${fotoOk(p.foto) ? `<img class="foto" src="${p.foto}" alt="" loading="lazy">` : ico(p.tipo, p.icono)}
+    ${fotoOk(p.foto) ? `<img class="foto" src="${p.foto}" alt="" loading="lazy">` : logoDe(p) || ico(p.tipo, p.icono)}
     <div style="min-width:0"><b>${esSocio(p) ? '<span class="lsello">' + SELLO + "</span>" : ""}${esc(p.nombre)}${p.demo ? '<span class="tag">EJEMPLO</span>' : ""}</b>${p.recomienda ? `<small class="rec">${esc(p.recomienda)}</small>` : ""}${p.beneficio ? `<span class="ben">🎁 ${esc(p.beneficio)}</span>` : ""}</div>
     ${yo ? `<span class="dist">${fmt(p.d)}<br>${aPie(p.d)}</span>` : ""}</li>`).join("") || `<li><small>No hay lugares con estos filtros.</small></li>`;
   if (yo){
@@ -457,7 +517,7 @@ function abrirFicha(i){
   $("ficha").scrollTop = 0; $("ficha").style.setProperty("--c", TIPOS[p.tipo].c);
   $("ficha").innerHTML = `<div class="fimg ${foto ? "" : "sin"}" ${foto ? `style="background-image:url('${p.foto}')"` : ""}>
       <button class="cerrar" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" stroke="#fff" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="fc">${ico(p.tipo, p.icono)}
+    <div class="fc">${logoDe(p) || ico(p.tipo, p.icono)}
       <h3>${esc(p.nombre)}${p.demo ? '<span class="tag">EJEMPLO</span>' : ""}</h3>
       <div class="cat">${esc(TIPOS[p.tipo].txt)}${yo ? " · " + fmt(dist(yo, p)) + " · " + aPie(dist(yo, p)) + " a pie" : ""}</div>
       ${esSocio(p) ? `<div class="fsello">${SELLO}<div><b>Con tu pulsera Club Camboriú</b><span>${esc(AJ.texto_pulsera ?? "Mostrala en la entrada.")}</span></div></div>` : ""}
