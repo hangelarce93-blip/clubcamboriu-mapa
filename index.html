@@ -99,6 +99,10 @@ body.con-punto #aviso{bottom:calc(var(--sb) + 172px)}
 .chip[aria-pressed=false]{opacity:.42}
 .ico{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--c);box-shadow:0 0 0 2px rgba(255,255,255,.85)}
 .ico svg{width:16px;height:16px;color:#fff}
+.fs{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,176,58,.35);background:rgba(255,176,58,.1);color:var(--tx);font:inherit;cursor:pointer}
+.fs .fd{display:block;font:800 12.5px/1.25 var(--fh);color:var(--am);margin-bottom:3px}
+.fs .fn{flex:1;min-width:0}.fs b{display:block;font:700 15.5px/1.25 var(--fh)}.fs small{display:block;color:var(--tx2);font-size:12.5px;margin-top:2px}.fs .fb{color:#ffd27a}
+.fs .fe{flex:none;font:800 12px var(--fh);background:#1faa53;color:#fff;border-radius:99px;padding:7px 10px}
 #lista{list-style:none;margin:0;padding:0}
 #lista li{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:12px}
 #lista li:active{background:rgba(255,255,255,.05)}
@@ -138,7 +142,7 @@ body.con-punto #aviso{bottom:calc(var(--sb) + 172px)}
 .fsello span{font-size:13px;color:var(--tx2)}
 #ficha .frec{font-style:italic;color:var(--tx);font-size:15px}
 /* ficha del lugar */
-#ficha{position:fixed;z-index:20;left:8px;right:8px;bottom:calc(var(--sb) + 8px);max-width:520px;margin:0 auto;border-radius:24px;overflow:hidden;transform:translateY(120%);transition:transform .45s cubic-bezier(.2,.9,.2,1);background:var(--glass2)}
+#ficha{max-height:calc(100% - var(--st) - 100px);overflow-y:auto!important;position:fixed;z-index:20;left:8px;right:8px;bottom:calc(var(--sb) + 8px);max-width:520px;margin:0 auto;border-radius:24px;overflow:hidden;transform:translateY(120%);transition:transform .45s cubic-bezier(.2,.9,.2,1);background:var(--glass2)}
 #ficha.ver{transform:none}
 #ficha .fimg{height:150px;background:center/cover;position:relative}
 #ficha .fimg.sin{height:86px;background:radial-gradient(120% 140% at 0% 0%,var(--c),transparent 70%),linear-gradient(135deg,rgba(255,255,255,.06),transparent)}
@@ -239,6 +243,8 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
     <span class="tot">Lugares <span id="pCant"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 15l6-6 6 6"/></svg></span>
   </button>
   <div id="cuerpo">
+    <h4 id="tFies" hidden>Fiestas de la semana</h4>
+    <div id="fies"></div>
     <h4>Qué querés ver</h4>
     <div id="chips"></div>
     <h4 id="tLista">Lugares</h4>
@@ -403,7 +409,7 @@ function cargar(lista){
     el.onclick = e => { e.stopPropagation(); abrirFicha(i); };
     p.marca = new maplibregl.Marker({element:el, anchor:"bottom"}).setLngLat([+p.lng, +p.lat]);
   });
-  chips(); pintar(); carrusel();
+  chips(); pintar(); pintarSemana(); carrusel();
 }
 function chips(){
   $("chips").innerHTML = Object.entries(TIPOS).filter(([k]) => PUNTOS.some(p => p.tipo === k)).map(([k, t]) =>
@@ -413,7 +419,7 @@ function pintar(){
   const vis = PUNTOS.filter(p => activos.has(p.tipo));
   PUNTOS.forEach(p => { const ver = activos.has(p.tipo); if (ver !== p.visible){ ver ? p.marca.addTo(mapa) : p.marca.remove(); p.visible = ver; } });
   if (yo){ vis.forEach(p => p.d = dist(yo, p)); vis.sort((a, b) => a.d - b.d); }
-  else vis.sort((a, b) => esSocio(b) - esSocio(a));
+  else vis.sort((a, b) => (b.tipo === "fiesta") - (a.tipo === "fiesta") || esSocio(b) - esSocio(a));
   $("pCant").textContent = `(${vis.length})`;
   $("tLista").textContent = yo ? "Del más cerca al más lejos" : "Lugares";
   $("lista").innerHTML = vis.map(p => `<li data-i="${PUNTOS.indexOf(p)}">
@@ -447,8 +453,8 @@ function abrirFicha(i){
   const p = PUNTOS[i]; if (!p) return;
   if (eligiendo){ elegirEnMapa(false); return publicar(p.lat, p.lng); }
   $("hoja").classList.remove("abierta");
-  const foto = fotoOk(p.foto);
-  $("ficha").style.setProperty("--c", TIPOS[p.tipo].c);
+  const foto = fotoOk(p.foto), suyas = semana().filter(x => plano(x.s.lugar) === plano(p.nombre));
+  $("ficha").scrollTop = 0; $("ficha").style.setProperty("--c", TIPOS[p.tipo].c);
   $("ficha").innerHTML = `<div class="fimg ${foto ? "" : "sin"}" ${foto ? `style="background-image:url('${p.foto}')"` : ""}>
       <button class="cerrar" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" stroke="#fff" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="fc">${ico(p.tipo, p.icono)}
@@ -458,9 +464,10 @@ function abrirFicha(i){
       ${p.recomienda ? `<p class="frec">“${esc(p.recomienda)}”</p>` : ""}
       ${p.beneficio ? `<div class="ben">🎁 ${esc(p.beneficio)}</div>` : ""}
       ${p.horario ? `<p>🕒 ${esc(p.horario)}</p>` : ""}${p.info ? `<p>📍 ${esc(p.info)}</p>` : ""}
+      ${suyas.map(x => filaFiesta(x)).join("")}
       <div class="acc"><button class="bb pri" type="button" id="fPie">🚶 Ir a pie</button>
         <a class="bb sec" href="${comoLlegar(p)}" target="_blank" rel="noopener">Google Maps</a>
-        ${p.tipo === "fiesta" ? `<button class="bb wa" type="button" id="fRes">Quiero mi entrada</button>` : ""}</div>
+        ${p.tipo === "fiesta" && !suyas.length ? `<button class="bb wa" type="button" id="fRes">Quiero mi entrada</button>` : ""}</div>
     </div>`;
   $("ficha").classList.add("ver");
   $("ficha").querySelector(".cerrar").onclick = cerrarFicha;
@@ -503,16 +510,36 @@ $("bGuia").onclick = () => {
 };
 
 /* ---------------- Cartel que rota ---------------- */
-function proximaSalida(){
-  const ahora = new Date(); let mejor = null;
-  AGENDA.forEach(s => { for (let d = 0; d < 8; d++){
-    const f = new Date(ahora); f.setDate(f.getDate() + d); const [h, m] = s.hora.split(":"); f.setHours(+h, +m, 0, 0);
-    if (f.getDay() === s.dia && f > ahora){ if (!mejor || f < mejor.f) mejor = {s, f}; break; } } });
-  if (!mejor) return null;
-  const dias = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"], d = Math.round((new Date(mejor.f).setHours(0,0,0,0) - new Date().setHours(0,0,0,0)) / 864e5);
-  const cuando = d === 0 ? "Hoy" : d === 1 ? `Mañana (${dias[mejor.f.getDay()]})` : dias[mejor.f.getDay()].replace(/^./, c => c.toUpperCase());
-  return {t:mejor.s.nombre, s:`${cuando}, a las ${mejor.s.hora} · pedí tu entrada`};
+/* Una fiesta de las 00:00 a las 05:59 es de la noche del día anotado: "martes 00:30" = martes a la noche, ya de madrugada del miércoles.
+   Sin hora cargada cuenta hasta el final de esa noche. */
+const NOMBRE_DIA = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const trasnoche = s => !s.hora || +s.hora.split(":")[0] < 6;
+function semana(){
+  const ahora = new Date(), base = new Date(ahora); base.setHours(0, 0, 0, 0);
+  return AGENDA.map(s => { for (let d = -1; d < 8; d++){
+    const dia = new Date(base); dia.setDate(dia.getDate() + d); if (dia.getDay() !== s.dia) continue;
+    const f = new Date(dia), [h, m] = (s.hora || "6:00").split(":"); if (trasnoche(s)) f.setDate(f.getDate() + 1); f.setHours(+h, +m, 0, 0);
+    if (f > ahora) return {s, f, d};
+  } }).filter(Boolean).sort((a, b) => a.f - b.f);
 }
+const deNoche = s => !!s.hora && trasnoche(s);
+const cuandoEs = ({s, d}) => d <= 0 ? (deNoche(s) || parseInt(s.hora) >= 19 ? "Esta noche" : "Hoy") : (d === 1 ? "Mañana" : NOMBRE_DIA[s.dia]) + (deNoche(s) ? " a la noche" : "");
+const lugarDe = s => PUNTOS.findIndex(p => plano(p.nombre) === plano(s.lugar));
+function proximaSalida(){
+  const x = semana()[0]; if (!x) return null; const i = lugarDe(x.s);
+  return {t:x.s.nombre + (x.s.lugar ? " · " + x.s.lugar : ""), s:cuandoEs(x) + (x.s.hora ? ", " + x.s.hora : "") + " · pedí tu entrada", i:i >= 0 ? i : undefined};
+}
+/* Lista de la semana (arriba de los lugares) y dentro de la ficha del boliche */
+const filaFiesta = (x, conLugar) => `<button class="fs" type="button" data-f="${AGENDA.indexOf(x.s)}"><span class="fn"><span class="fd">${cuandoEs(x)}${x.s.hora ? ` · ${x.s.hora} hs` : ""}</span>
+  <b>${esc(x.s.nombre)}</b>${conLugar && x.s.lugar ? `<small>📍 ${esc(x.s.lugar)}</small>` : ""}${x.s.detalle ? `<small class="fb">🎁 ${esc(x.s.detalle)}</small>` : ""}</span><span class="fe">Pedir entrada</span></button>`;
+let todaSemana = false;                            // al principio muestra las 3 próximas para no tapar los lugares
+function pintarSemana(){
+  const l = semana(), h = l.slice(0, todaSemana ? 99 : 3).map(x => filaFiesta(x, true)).join("") + (l.length > 3 ? `<button class="bb sec ancho" type="button" id="fMas">${todaSemana ? "Ver menos" : `Ver toda la semana (${l.length} fiestas)`}</button>` : "");
+  $("tFies").hidden = !l.length; if ($("fies").dataset.h !== h){ $("fies").innerHTML = h; $("fies").dataset.h = h; }
+}
+$("fies").addEventListener("click", e => { if (e.target.closest("#fMas")){ todaSemana = !todaSemana; pintarSemana(); } });
+document.addEventListener("click", e => { const b = e.target.closest(".fs"); if (!b) return; const s = AGENDA[+b.dataset.f];
+  if (s) elegirCoordinador({nombre:`${s.nombre} (${NOMBRE_DIA[s.dia].toLowerCase()}${s.lugar ? ", " + s.lugar : ""})`}); });
 /* Anuncios con fecha (hoja Anuncios): dicen solos "Hoy" o "Mañana" y desaparecen cuando pasa el evento */
 const plano = t => String(t || "").trim().toLowerCase();
 /* repetir: "CADA 3" = una vez cada 3 carteles. NORMAL o vacío = 0, un turno por vuelta */
@@ -542,7 +569,7 @@ const turno = {n:0, base:0, seguidos:0, ultimo:{}};
 function armarCart(){
   const ps = proximaSalida(), an = anuncios();
   const l = [{k:"Club Camboriú", t:AJ.lema || "Tu amor de Verano", s:AJ.bienvenida || "Fiestas y beneficios con tu pulsera"}, ...an.filter(a => !a.cada)];
-  if (ps) l.push({k:AJ.cartel ? "🎉 Próxima fiesta (ejemplo)" : "🎉 Próxima fiesta", t:ps.t, s:ps.s});
+  if (ps) l.push({k:AJ.cartel ? "🎉 Próxima fiesta (ejemplo)" : "🎉 Próxima fiesta", ...ps});
   PUNTOS.forEach((p, i) => { if (p.tipo === "fiesta") l.push({k:"★ Fiesta", t:p.nombre, s:p.recomienda || "", i}); });
   return [...an.filter(a => a.cada).sort((a, b) => a.cada - b.cada), ...l];
 }
@@ -561,6 +588,7 @@ function elegirCart(){
   turno.n++; return mejor;
 }
 function carrusel(){
+  pintarSemana();
   const nuevo = armarCart(), txt = JSON.stringify(nuevo);          // se rehace solo si cambió algo (datos, "Mañana" → "Hoy")
   if (txt !== cartAntes){ cartAntes = txt; cart = nuevo;
     $("carr").innerHTML = cart.map(c => `<div class="it"><small>${esc(c.k)}</small><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>`).join(""); }
@@ -651,7 +679,7 @@ function aplicar(d){
   const t = {}; cat.forEach(c => { if (c.clave && c.nombre) t[c.clave.toLowerCase()] = {txt:c.nombre, c:/^#[0-9a-f]{6}$/i.test(c.color) ? c.color : "#5f6b72", i:c.icono || "⭐"}; });
   if (Object.keys(t).length) TIPOS = t;
   TIPOS.otros = {txt:"Otros", c:"#5f6b72", i:"📍"};
-  AGENDA = ag.map(f => ({nombre:f.fiesta, dia:DIAS.indexOf(sinAcento(f.dia)), hora:f.hora, v:f.visible})).filter(f => f.nombre && f.dia >= 0 && /^\d{1,2}:\d{2}$/.test(f.hora) && !/^no$/i.test(f.v || ""));
+  AGENDA = ag.map(f => ({nombre:f.fiesta, dia:DIAS.indexOf(sinAcento(f.dia)), hora:/^\d{1,2}:\d{2}$/.test(f.hora || "") ? f.hora : "", lugar:f.lugar || "", detalle:f.detalle || "", v:f.visible})).filter(f => f.nombre && f.dia >= 0 && !/^no$/i.test(f.v || ""));
   COORDS = co.filter(c => c.nombre && String(c.whatsapp || "").replace(/\D/g, "").length >= 10);
   AJ = Datos.ajustes(aj);
   $("demo").textContent = AJ.cartel || "";
