@@ -1238,10 +1238,9 @@ function semana(){
 const deNoche = s => !!s.hora && trasnoche(s);
 const cuandoEs = ({s, d, dia}) => d <= 0 ? (deNoche(s) || parseInt(s.hora) >= 19 ? "Esta noche" : "Hoy") : (d === 1 ? "Mañana" : NOMBRE_DIA[s.dia] + (d > 6 ? ` ${dia.getDate()}/${dia.getMonth() + 1}` : "")) + (deNoche(s) ? " a la noche" : "");
 const lugarDe = s => PUNTOS.findIndex(p => plano(p.nombre) === plano(s.lugar));
-function proximaSalida(){
-  const x = semana()[0]; if (!x) return null; const i = lugarDe(x.s);
-  return {t:x.s.nombre + (x.s.lugar ? " · " + x.s.lugar : ""), s:cuandoEs(x) + (x.s.hora ? ", " + x.s.hora : "") + " · pedí tu entrada", i:i >= 0 ? i : undefined};
-}
+/* Todas las fiestas de la semana pasan por el cartel de arriba, de la más cercana a la más lejana */
+const salidas = () => semana().map((x, n) => { const i = lugarDe(x.s);
+  return {k:n ? "Fiestas de la semana" : "Próxima fiesta", t:x.s.nombre + (x.s.lugar ? " · " + x.s.lugar : ""), s:cuandoEs(x) + (x.s.hora ? ", " + x.s.hora : "") + " · pedí tu entrada", i:i >= 0 ? i : undefined, f:+x.f}; });
 /* Lista de la semana (arriba de los lugares) y dentro de la ficha del boliche */
 const filaFiesta = (x, conLugar) => `<button class="fs" type="button" data-f="${AGENDA.indexOf(x.s)}"><span class="fn"><span class="fd">${cuandoEs(x)}${x.s.hora ? ` · ${x.s.hora} hs` : ""}</span>
   <b>${esc(x.s.nombre)}</b>${conLugar && x.s.lugar ? `<small>${ic("lugar")}${esc(x.s.lugar)}</small>` : ""}${x.s.detalle ? `<small class="fb">${ic("regalo")}${esc(x.s.detalle)}</small>` : ""}</span><span class="fe">Pedir entrada</span></button>`;
@@ -1266,7 +1265,7 @@ function anuncios(){
     const m = (a.fecha || "").match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/), h = (a.hora || "").match(/^(\d{1,2})(?:[:.h](\d{2}))?/);
     const hora = h ? `${h[1]}:${h[2] || "00"}` : "";
     const i = PUNTOS.findIndex(p => plano(p.nombre) === plano(a.lugar)), c = {t:a.titulo, i:i >= 0 ? i : undefined, cada:frecuencia(a.repetir), f:0};
-    let k = "Atención";
+    let k = "Novedad";
     if (m){
       const d = new Date(+m[3], m[2] - 1, +m[1]), fin = new Date(+m[3], m[2] - 1, +m[1] + 1, 6);   // las fiestas siguen de madrugada
       if (fin < ahora) return null;
@@ -1280,9 +1279,10 @@ function anuncios(){
 let cart = [], cartAntes = "", actual = null;
 const turno = {n:0, base:0, seguidos:0, ultimo:{}};
 function armarCart(){
-  const ps = proximaSalida(), an = anuncios();
-  const l = [{k:"Club Camboriú", t:AJ.lema || "Tu amor de Verano", s:AJ.bienvenida || "Fiestas y beneficios con tu pulsera"}, ...an.filter(a => !a.cada)];
-  if (ps) l.push({k:AJ.cartel ? "Próxima fiesta (ejemplo)" : "Próxima fiesta", ...ps});
+  const ps = salidas(), an = anuncios();
+  const l = [{k:"Club Camboriú", t:AJ.lema || "Tu amor de Verano", s:AJ.bienvenida || "Fiestas y beneficios con tu pulsera"}];
+  l.push(...ps);
+  l.splice(2, 0, ...an.filter(a => !a.cada));       // la próxima fiesta siempre va antes que los anuncios
   PUNTOS.forEach((p, i) => { if (p.tipo === "fiesta") l.push({k:"Fiesta", t:p.nombre, s:p.recomienda || "", i}); });
   return [...an.filter(a => a.cada).sort((a, b) => a.cada - b.cada), ...l];
 }
